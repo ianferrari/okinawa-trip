@@ -918,22 +918,28 @@ function initChecklistSync() {
 
     // 2. 行程資料庫 (2027 A/B 雙方案 ＋ ☔ 終極雨備旗艦版)
     let itineraryDB = [
-        { 
-            day: "D1", date: "6/05 (六)", title: "啟程北上 & 採買補給", highlights: "全程室內不受天氣影響 / iias立體停車免淋雨 / 住名護 Yugaf Inn", bg: bgImages.D1, 
+                { 
+            day: "D1", date: "6/05 (六)", title: "早去抵達 ➔ 豐崎採買 ➔ 白天北上看夕陽", highlights: "華航09:30早去 / 豐崎午餐+Outlet / 白天北上名護看夕陽", bg: bgImages.D1, 
             weather: {
                 icon: "fa-cloud-sun", temp: "25°C - 29°C", rain: "30%", uv: "高",
                 wear: "透氣短袖套裝 + 薄棉外套 (機上與商場冷氣用)",
-                tips: "⚠️ 第一天全程室內與車內移動，完全不受天氣影響！iias 豐崎有立體停車場免淋雨。"
+                tips: "💡 華航 A321neo 台中線可能無個人螢幕，記得先下載奧特曼/恐龍卡通！ETC 單租卡片實支實付(不買KEP)，週六享7折。"
             },
             events: [
-                { time: "09:00", title: "從溫暖的家出發", icon: "fa-house", note: "預留充裕車程前往台中機場。檢查全家3本護照、台灣駕照正本+日文譯本！", duration: "1h", travel: "🚗 60分" },
-                { time: "10:00", title: "抵達台中國際機場 (RMQ)", spotId: "tpe_airport", icon: "fa-passport", note: "辦理登機托運。輕便推車辦理 Gate-check 推到登機口。", map: "台中國際機場", lat: 24.2586, lon: 120.5960, duration: "3h", travel: "✈️ 飛行" },
-                { time: "13:15", title: "搭乘星宇航空 JX302 起飛", icon: "fa-plane-departure", note: "準備果汁/軟糖平衡耳壓，機上畫畫看卡通。", duration: "1.5h", travel: "🛬 降落" },
-                { time: "15:45", title: "抵達那霸機場 (OKA)", spotId: "oka_airport", icon: "fa-plane-arrival", note: "入境領行李後，直接至 1F 大廳外 10-A 月台搭 OTS 免費接駁車。", map: "那霸機場", lat: 26.2048, lon: 127.6458, duration: "1h", travel: "🚌 接駁 20分" },
-                { time: "17:00", title: "OTS 臨空豐崎營業所取車", spotId: "ots_rent", icon: "fa-car", note: "檢查車況、安裝兒童汽座、確認 ETC 卡已插入。", map: "OTS 臨空豐崎營業所", mapcode: "232 543 532*25", lat: 26.1558, lon: 127.6534, duration: "45m", travel: "🚗 2分" },
-                { time: "17:45", title: "iias 沖繩豐崎 (晚餐+補給)", spotId: "iias", icon: "fa-bag-shopping", note: "全室內商場，有立體停車場免淋雨！美食街吃沖繩麵/白飯，1F AEON 超市買水、零食與恐龍/奧特曼泡澡球！", map: "iias Okinawa Toyosaki", mapcode: "232 543 400*25", lat: 26.1557, lon: 127.6533, duration: "2h", travel: "🚗 高速北上 85分" },
-                { time: "19:45", title: "上高速公路直奔名護市區", icon: "fa-road", note: "吃飽喝足，讓奎奎在車上舒服休息，爸爸開往許田 IC。", duration: "1.5h", travel: "🚗 抵達" },
-                { time: "21:15", title: "Yugaf Inn 飯店沖繩 Check-in", spotId: "hotel_nago", icon: "fa-hotel", note: "訂單：1788180243 (已付款｜含早餐｜海景行政3床房)。連住三晚免收行李，免費平面停車！", map: "Hotel Yugaf Inn Okinawa", mapcode: "206 626 528*55", lat: 26.5947, lon: 127.9681, duration: "連住3晚" }
+                { time: "06:45", title: "從溫暖的家出發", icon: "fa-house", note: "早起出發！檢查全家3本護照、台灣駕照正本+日文譯本、行動電源放隨身包！", duration: "45m", travel: "🚗 45分" },
+                { time: "07:30", title: "抵達台中國際機場 (RMQ)", spotId: "tpe_airport", icon: "fa-passport", note: "辦理登機托運。輕便推車推至登機口托運 (Gate-check)。", map: "台中國際機場", lat: 24.2586, lon: 120.5960, duration: "2h", travel: "✈️ 飛行" },
+                { time: "09:30", title: "搭乘中華航空起飛 (A321neo)", icon: "fa-plane-departure", note: "給奎奎喝果汁/吃軟糖平衡耳壓，看事先下載好的卡通。", duration: "1h40m", travel: "🛬 降落" },
+                { time: "12:10", title: "抵達那霸機場 (OKA)", spotId: "oka_airport", icon: "fa-plane-arrival", note: "入境領行李後，搭免費接駁車前往豐崎取車。", map: "那霸機場", lat: 26.2048, lon: 127.6458, duration: "1.5h", travel: "🚌 接駁 20分" },
+                { time: "13:45", title: "豐崎租車營業所取車", spotId: "ots_rent", icon: "fa-car", note: "檢查車況、安裝兒童汽座、確認單租 ETC 卡已插入 (不買KEP)。", map: "OTS 臨空豐崎營業所", mapcode: "232 543 532*25", lat: 26.1558, lon: 127.6534, duration: "30m", travel: "🚗 3分" },
+                { time: "14:15", title: "iias 沖繩豐崎 (午餐+採買) / ASHIBINAA Outlet", spotId: "iias", icon: "fa-bag-shopping", note: "☀️晴天：美食街吃沖繩麵/白飯，1F AEON買水、零食、水果與泡澡球；時間充裕媽媽可順路先逛 ASHIBINAA Outlet！", map: "iias Okinawa Toyosaki", mapcode: "232 543 400*25", lat: 26.1557, lon: 127.6533, duration: "1h45m", travel: "🚗 白天北上 80分",
+                  rainy: { title: "iias 沖繩豐崎 (100%全室內午餐+採買)", spotId: "iias", icon: "fa-store", note: "☔雨天備案：全程待在室內 iias 豐崎吃午餐、逛西松屋與 AEON 超市，立體停車場免淋雨！", map: "iias Okinawa Toyosaki" }
+                },
+                { time: "16:00", title: "趁白天開高速公路北上名護", icon: "fa-road", note: "視野佳、安全輕鬆！奎奎剛好在車上補眠（週六 ETC 享7折）。", duration: "1.5h", travel: "🚗 抵達名護" },
+                { time: "17:30", title: "Yugaf Inn 飯店沖繩 Check-in", spotId: "hotel_nago", icon: "fa-hotel", note: "訂單：1788180243 (已付款｜含早餐｜海景行政3床房)。連住三晚免收行李，免費平面停車！", map: "Hotel Yugaf Inn Okinawa", mapcode: "206 626 528*55", lat: 26.5947, lon: 127.9681, duration: "30m", travel: "🚶 過馬路 1分" },
+                { time: "18:00", title: "21世紀之森海灘看夕陽踩沙", spotId: "aeon_nago", icon: "fa-sun", note: "☀️晴天：過馬路走路 1 分鐘就到海灘！看沖繩第一場夕陽、稍微踩踩沙。", map: "21世紀之森海灘", lat: 26.5960, lon: 127.9690, duration: "1h", travel: "🚗 5分",
+                  rainy: { title: "飯店休息 或 附近室內逛街", spotId: "hotel_nago", icon: "fa-bed", note: "☔雨天備案：在房間吹冷氣休息、開泡澡球，或開車去飯店旁商場逛逛。", map: "Hotel Yugaf Inn Okinawa" }
+                },
+                { time: "19:00", title: "晚餐：名護市區沖繩美食", icon: "fa-utensils", note: "輕鬆享用第一頓沖繩晚餐（暖暮拉麵、燒肉乃我那霸、Dining Yukino 或家庭居酒屋）。", map: "Hotel Yugaf Inn Okinawa", lat: 26.5947, lon: 127.9681, duration: "1.5h" }
             ]
         },
         { 
@@ -1138,23 +1144,23 @@ function initChecklistSync() {
                 }
             }
         },
-        { 
-            day: "D7", date: "6/11 (五)", title: "西海岸順暢南下 & 滿載而歸", highlights: "遊艇港拍全家福 / 25分直達豐崎 / Outlet或iias室內雨備", bg: bgImages.D7, 
+                { 
+            day: "D7", date: "6/11 (五)", title: "海景早餐 ➔ 從容還車 ➔ 午後平安返家", highlights: "07:30海景早餐 / 國內線2F最後衝刺 / 14:30平安回到家", bg: bgImages.D7, 
             weather: {
                 icon: "fa-plane-departure", temp: "26°C - 30°C", rain: "10%", uv: "中",
                 wear: "寬鬆舒適搭機服 + 隨身小外套",
-                tips: "⚠️ 還車前若遇下雨，不去半露天的 Outlet，直接停進隔壁 100% 全室內的 iias 豐崎逛街吃早午餐！"
+                tips: "⚠️ 還車前務必拔下 ETC 卡、檢查車門縫隙！14:30 就回到溫暖的家，還有一整個下午可以慢慢整理休息。"
             },
             events: [
-                { time: "09:00", title: "飯店悠閒早餐 & 陽台拍遊艇港全家福", spotId: "hotel_prince", icon: "fa-camera-retro", note: "在宜野灣王子海景陽台看著遊艇港拍全家福，享受最後一個早晨。", lat: 26.2778, lon: 127.7314, duration: "1.5h", travel: "🚗 西海岸 25分" },
-                { time: "10:30", title: "退房出發南下豐崎", icon: "fa-suitcase-rolling", note: "走西海岸道路接那霸西道路，車程約 25 分鐘！", duration: "30m", travel: "🚗 抵達豐崎" },
-                { time: "11:00", title: "ASHIBINAA Outlet (半露天商場最後採買)", spotId: "ashibinaa", icon: "fa-shoe-prints", note: "☀️晴/陰：還車前最後採買運動球鞋與精品！", map: "Okinawa Outlet Mall Ashibinaa", mapcode: "232 544 452*22", lat: 26.1583, lon: 127.6569, duration: "1.5h", travel: "🚗 3分",
-                  rainy: { title: "iias 沖繩豐崎 (100%全室內商場 / DMM水族館)", spotId: "iias", icon: "fa-store", note: "☔雨天備案：直接停進隔壁「iias 沖繩豐崎」全室內商場，逛西松屋、Bic Camera、大創與美食街，還可二刷 DMM 水族館摸樹懶！", map: "iias Okinawa Toyosaki" }
-                },
-                { time: "12:30", title: "ENEOS 加滿油 ➔ OTS 還車", spotId: "gas_station", icon: "fa-gas-pump", note: "加滿紅槍 (Regular) 留收據 ➔ OTS 臨空豐崎營業所還車 (拔ETC卡) ➔ 搭免費接駁車往機場。", map: "ENEOS Dr.Drive Self Toyosaki SS", mapcode: "232 543 500*11", lat: 26.1550, lon: 127.6530, duration: "1h", travel: "🚌 接駁 15分" },
-                { time: "13:30", title: "抵達那霸機場 (逛國內線 2F)", spotId: "oka_airport", icon: "fa-gift", note: "國際線報到托運後，逛國內線 2F 買伴手禮、寶可夢中心、豬肉蛋飯糰！", map: "那霸機場", lat: 26.2048, lon: 127.6458, duration: "3h", travel: "✈️ 飛行" },
-                { time: "16:45", title: "搭乘星宇航空 JX303 起飛返台", icon: "fa-paper-plane", note: "再見沖繩！我們三刷見！", duration: "1.5h", travel: "🏠 返家" },
-                { time: "17:25", title: "平安抵達台中國際機場", icon: "fa-house-user", note: "返回溫暖的家 🏠 (點此觀看 2027 旅程總回顧 Wrapped！)", spotId: null, map: null, action: "openWrapped()" }
+                { time: "07:30", title: "宜野灣王子 1F 最後一頓海景自助早餐", spotId: "hotel_prince", icon: "fa-mug-hot", note: "悠閒享用五星級早餐，最後拍張海景陽台全家福。", lat: 26.2778, lon: 127.7314, duration: "1.5h", travel: "🚗 西海岸 30分" },
+                { time: "09:00", title: "退房出發南下豐崎", icon: "fa-suitcase-rolling", note: "走西海岸道路接那霸西道路，車程約 25～30 分鐘！", duration: "40m", travel: "🚗 抵達豐崎" },
+                { time: "09:40", title: "ENEOS 加油站加滿油", spotId: "gas_station", icon: "fa-gas-pump", note: "加滿紅槍 (Regular)，務必保留收據給還車人員檢查。", map: "ENEOS Dr.Drive Self Toyosaki SS", mapcode: "232 543 500*11", lat: 26.1550, lon: 127.6530, duration: "20m", travel: "🚗 2分" },
+                { time: "10:00", title: "豐崎租車營業所還車 ➔ 搭接駁車", spotId: "ots_rent", icon: "fa-check-double", note: "檢查 ETC 卡拔了沒、車充與奎奎玩具是否帶齊，搭免費接駁車前往那霸機場。", map: "OTS 臨空豐崎營業所", lat: 26.1558, lon: 127.6534, duration: "50m", travel: "🚌 接駁 15分" },
+                { time: "10:50", title: "抵達那霸機場國際線 (報到托運)", spotId: "oka_airport", icon: "fa-suitcase", note: "辦理華航登機托運，輕便推車 Gate-check。", map: "那霸機場", lat: 26.2048, lon: 127.6458, duration: "40m", travel: "🚶 連通國內線" },
+                { time: "11:30", title: "衝那霸機場國內線 2F 最後採買", spotId: "oka_airport", icon: "fa-gift", note: "把握登機前空檔！買最後伴手禮、逛寶可夢中心、買豬肉蛋飯糰當點心！", map: "那霸機場", lat: 26.2048, lon: 127.6458, duration: "1.5h", travel: "✈️ 登機" },
+                { time: "13:10", title: "搭乘中華航空起飛返台", icon: "fa-paper-plane", note: "再見沖繩！我們三刷見！", duration: "1.5h", travel: "🛬 降落台中" },
+                { time: "13:40", title: "抵達台中國際機場 (RMQ)", spotId: "tpe_airport", icon: "fa-plane-arrival", note: "領取行李準備回家。", map: "台中國際機場", lat: 24.2586, lon: 120.5960, duration: "50m", travel: "🏠 返家" },
+                { time: "14:30", title: "平安回到溫暖的家 🏠", icon: "fa-house-user", note: "還有一整個下午可以慢慢整理戰利品與休息！(點此觀看 2027 旅程總回顧 Wrapped！)", spotId: null, map: null, action: "openWrapped()" }
             ]
         }
     ];
