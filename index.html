@@ -1743,38 +1743,32 @@ function initChecklistSync() {
                 <div class="mt-8 pt-4 border-t border-gray-100"><button onclick="resetChecklist('${currentChecklistFilter}')" class="w-full py-4 bg-slate-50 rounded-2xl text-xs text-gray-400 font-bold tracking-wide active:bg-slate-100 mb-2"><i class="fas fa-rotate-right mr-1"></i> 重置勾選狀態</button><button onclick="openGiftModal()" class="w-full py-4 bg-red-50 text-red-500 rounded-2xl text-lg font-bold shadow-sm active:scale-95 border border-red-100"><i class="fas fa-gift mr-2"></i> 管理伴手禮清單</button></div>
             </div>`;
 
-        // 3. 成就 (Missions)
+        // 3. 成就 (Missions - 2027 電子雞三選一養成版)
         } else if (activeTab === 'missions') {
-            const balance = getGashaBalance();
             main.innerHTML = `
             <div class="animate-slide-up space-y-4">
-                <div id="gasha-machine" class="glass-card rounded-3xl p-6 text-center border-4 border-pink-400 bg-pink-50 relative overflow-hidden">
-                    <div class="absolute -left-10 -top-10 w-32 h-32 bg-pink-200 rounded-full opacity-50 blur-xl"></div>
-                    <div class="relative z-10">
-                        <div class="flex justify-between items-start mb-2">
-                            <h3 class="text-xl font-black text-pink-600">🎉 快樂扭蛋機</h3>
-                            <button onclick="openRewardEditor()" class="text-[10px] bg-white border border-pink-200 text-pink-400 px-2 py-1 rounded-full"><i class="fas fa-cog"></i> 設定獎品</button>
-                        </div>
-                        <div class="text-4xl font-black text-gray-800 mb-2">${balance} <span class="text-sm text-gray-500 font-medium">枚代幣</span></div>
-                        <p class="text-xs text-gray-500 mb-4">每完成 1 個二刷任務，就能轉 1 次！</p>
-                        <button onclick="spinGasha()" ${balance <= 0 ? 'disabled' : ''} class="w-full py-4 rounded-2xl font-bold text-lg shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 ${balance > 0 ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-pink-300/50' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}">
-                            ${balance > 0 ? '<i class="fas fa-gift animate-bounce"></i> 投入代幣轉動' : '去完成任務賺代幣！'}
-                        </button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
+                <!-- 🦖 2027 沖繩電子雞養成機 -->
+                <div id="pet-gotchi-container"></div>
+
+                <!-- 旅遊任務清單 (完成任務賺食物) -->
+                <div class="grid grid-cols-2 gap-3">
                     ${missionsDB.map(m => {
                         const isDone = localStorage.getItem(m.id) === '1'; 
-                        return `<div onclick="toggleMission('${m.id}')" class="glass-card rounded-3xl p-4 flex flex-col items-center justify-center text-center gap-2 aspect-square relative overflow-hidden transition-all active:scale-95 cursor-pointer ${isDone ? 'border-2 border-yellow-400 bg-yellow-50/90' : 'grayscale opacity-80'}">${isDone ? '<div class="absolute top-2 right-2 text-yellow-500 text-xl animate-pop"><i class="fas fa-check-circle"></i></div>' : ''}<div class="w-14 h-14 rounded-full ${isDone ? 'bg-yellow-400 text-white' : 'bg-slate-200 text-slate-400'} flex items-center justify-center text-2xl mb-1 shadow-sm transition-colors"><i class="fas ${m.icon}"></i></div><div class="font-bold text-slate-800 leading-tight">${m.title}</div><div class="text-[10px] text-slate-500 leading-tight">${m.desc}</div></div>`
+                        return `<div onclick="toggleMission('${m.id}')" class="glass-card rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 relative transition-all cursor-pointer active:scale-95 border-2 ${isDone ? 'border-yellow-400 bg-yellow-50/80 shadow-md' : 'border-transparent opacity-80'}">${isDone ? '<div class="absolute top-2 right-2 text-yellow-500"><i class="fas fa-check-circle text-lg"></i></div>' : ''}<div class="text-3xl ${isDone ? 'text-yellow-500 animate-bounce' : 'text-blue-400'}"><i class="fas ${m.icon}"></i></div><div><div class="font-bold text-gray-800 text-sm mb-0.5">${m.title}</div><div class="text-[10px] text-gray-400 leading-tight">${m.desc}</div></div></div>`
                     }).join('')}
                 </div>
-                <div class="glass-card rounded-3xl p-4 border border-slate-100 bg-white/80 mt-6">
-                    <h3 class="font-black text-gray-800 mb-3 flex items-center gap-2"><i class="fas fa-images text-blue-500"></i> 旅程回憶牆</h3>
-                    <div id="gallery-grid" class="grid grid-cols-3 gap-2"><div class="col-span-3 text-center py-4"><i class="fas fa-spinner fa-spin text-gray-300"></i></div></div>
+
+                <!-- 相片回憶牆 -->
+                <div class="glass-card rounded-3xl p-5 mt-4">
+                    <h3 class="font-bold text-gray-800 mb-3 text-sm flex items-center gap-2"><i class="fas fa-images text-pink-500"></i> 沖繩相片回憶牆</h3>
+                    <div id="gallery-grid" class="grid grid-cols-3 gap-2 min-h-[100px]"><div class="col-span-3 text-center py-4 text-gray-300"><i class="fas fa-spinner fa-spin"></i></div></div>
                 </div>
                 <div class="h-12"></div>
             </div>`;
-            setTimeout(loadGallery, 100);
+            setTimeout(() => {
+                renderPetGotchi();
+                loadGallery();
+            }, 50);
 
         // 4. 工具 (Tools)
         } else if (activeTab === 'tools') {
@@ -3874,6 +3868,212 @@ function initChecklistSync() {
         } else {
             showToast(`${label}：${text}`);
         }
+    };
+</script>
+<!-- ================= 🥚 2027 沖繩電子雞養成引擎 ================= -->
+<div id="pet-evolve-modal" class="fixed inset-0 z-[280] bg-black/85 backdrop-blur-md hidden items-center justify-center p-5" onclick="closePetEvolveModal()">
+    <div class="bg-gradient-to-b from-amber-50 to-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border-4 border-yellow-400 animate-pop relative" onclick="event.stopPropagation()">
+        <div class="text-xs font-black text-amber-500 tracking-widest uppercase mb-2">✨ EVOLUTION! ✨</div>
+        <h3 class="text-2xl font-black text-gray-800 mb-3">恭喜夥伴進化了！</h3>
+        <div id="evolve-emoji" class="text-7xl my-4 animate-bounce"></div>
+        <div id="evolve-name" class="text-xl font-black text-indigo-600 mb-1"></div>
+        <div id="evolve-msg" class="text-xs text-gray-500 mb-5 leading-relaxed"></div>
+        <button onclick="closePetEvolveModal()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black py-3 rounded-2xl shadow-lg active:scale-95 transition-transform">太棒了！繼續冒險</button>
+    </div>
+</div>
+
+<script>
+    const PET_DB = {
+        dino: {
+            name: "恐龍蛋", foodName: "恐龍能量肉", foodIcon: "🍖", theme: "from-emerald-500 to-teal-600",
+            stages: [
+                { minFed: 0, icon: "🥚", title: "Lv.1 神秘恐龍蛋", talk: ["叩叩叩...裡面好像有恐龍在動！", "快完成任務餵我，我想出來看沖繩！"] },
+                { minFed: 1, icon: "🐣", title: "Lv.2 破殼小暴龍", talk: ["嗷嗚！奎奎你好，我孵出來了！", "肚子餓餓，好想吃恐龍能量肉🍖！"] },
+                { minFed: 3, icon: "🦖", title: "Lv.3 墨鏡海灘龍", talk: ["沖繩的沙灘好好玩，一起去挖沙吧！", "我長大一點囉，離變身越來越近了！"] },
+                { minFed: 5, icon: "🦕", title: "Lv.4 衝浪大暴龍", talk: ["耶！我們去瀨底島看海吧！", "奎奎今天表現100分，再餵我就終極進化！"] },
+                { minFed: 7, icon: "🐉", title: "Lv.5 傳說光之裝甲龍", talk: ["吼！！我是最強的沖繩光之裝甲龍！", "謝謝奎奎陪我完成2027沖繩大冒險！"] }
+            ]
+        },
+        dolphin: {
+            name: "海洋海豚蛋", foodName: "美味小魚乾", foodIcon: "🐟", theme: "from-sky-500 to-blue-600",
+            stages: [
+                { minFed: 0, icon: "🫧", title: "Lv.1 閃亮海洋蛋", talk: ["咕嚕咕嚕...聽得到沖繩海浪的聲音！", "快收集小魚乾，幫我孵出來吧！"] },
+                { minFed: 1, icon: "🐠", title: "Lv.2 害羞小海豚", talk: ["啵啵！奎奎帶我去看美麗的大海！", "好想吃美味小魚乾🐟喔～"] },
+                { minFed: 3, icon: "🐬", title: "Lv.3 跳圈圈海豚", talk: ["看我跳高高！我們去海洋博看表演吧！", "奎奎今天有乖乖吃麵麵和飯飯嗎？"] },
+                { minFed: 5, icon: "🐳", title: "Lv.4 海洋博大明星", talk: ["哇～大家都幫我們拍拍手耶！", "再吃幾條小魚乾就能變身海神囉！"] },
+                { minFed: 7, icon: "👑", title: "Lv.5 沖繩海神守護者", talk: ["我是最閃亮的沖繩海神！守護奎奎一家！", "這趟沖繩二刷實在太好玩啦！"] }
+            ]
+        },
+        ultra: {
+            name: "光之巨人蛋", foodName: "光之能量結晶", foodIcon: "✨", theme: "from-rose-500 to-indigo-600",
+            stages: [
+                { minFed: 0, icon: "🔮", title: "Lv.1 神秘光之球", talk: ["閃耀著神秘的光芒...準備變身！", "完成任務收集光之能量，喚醒我吧！"] },
+                { minFed: 1, icon: "⚡", title: "Lv.2 實習小戰士", talk: ["恰！奎奎隊員，一起出發巡邏沖繩！", "能量不足，需要光之能量結晶✨！"] },
+                { minFed: 3, icon: "🦸‍♂️", title: "Lv.3 沖繩光之巨人", talk: ["十字光線準備！奎奎最勇敢了！", "去漫畫倉庫和PARCO尋找新裝備吧！"] },
+                { minFed: 5, icon: "🌟", title: "Lv.4 閃耀超人戰士", talk: ["光芒越來越強了！準備迎向最終型態！", "奎奎表現超棒，爸爸媽媽都說讚！"] },
+                { minFed: 7, icon: "🌌", title: "Lv.5 傳說宇宙光之王", talk: ["宇宙最強光之王降臨！任務圓滿達成！", "奎奎是永遠的超級英雄！"] }
+            ]
+        }
+    };
+
+    function getPetData() {
+        return JSON.parse(localStorage.getItem('kuku_pet_2027')) || { type: null, fed: 0 };
+    }
+    function savePetData(data) {
+        localStorage.setItem('kuku_pet_2027', JSON.stringify(data));
+    }
+    function getCompletedMissionCount() {
+        return missionsDB.filter(m => localStorage.getItem(m.id) === '1').length;
+    }
+    function getPetStage(type, fed) {
+        const stages = PET_DB[type].stages;
+        let idx = 0;
+        stages.forEach((s, i) => { if (fed >= s.minFed) idx = i; });
+        return { idx, stage: stages[idx], nextStage: stages[idx + 1] || null };
+    }
+
+    window.choosePetEgg = (type) => {
+        savePetData({ type, fed: 0 });
+        if (typeof playSound === 'function') playSound('magic');
+        showToast(`🎉 選好了！開始孵化【${PET_DB[type].name}】！`);
+        renderPetGotchi();
+    };
+
+    window.resetPetEgg = () => {
+        if (confirm("確定要重新選擇夥伴蛋嗎？（已完成的任務不會消失，可以重新餵食喔！）")) {
+            savePetData({ type: null, fed: 0 });
+            renderPetGotchi();
+        }
+    };
+
+    window.pokePet = () => {
+        const data = getPetData();
+        if (!data.type) return;
+        const { stage } = getPetStage(data.type, data.fed);
+        const talks = stage.talk;
+        const randomTalk = talks[Math.floor(Math.random() * talks.length)];
+        const bubble = document.getElementById('pet-speech-bubble');
+        const avatar = document.getElementById('pet-avatar-btn');
+        if (bubble) bubble.innerText = randomTalk;
+        if (avatar) {
+            avatar.classList.add('scale-125', '-translate-y-2');
+            setTimeout(() => avatar.classList.remove('scale-125', '-translate-y-2'), 200);
+        }
+        if (typeof playSound === 'function') playSound('laugh');
+    };
+
+    window.feedPet = () => {
+        const data = getPetData();
+        if (!data.type) return;
+        const availableFood = Math.max(0, getCompletedMissionCount() - data.fed);
+        if (availableFood <= 0) {
+            showToast("先完成下方的沖繩任務，就能獲得食物喔！");
+            return;
+        }
+        const beforeStageIdx = getPetStage(data.type, data.fed).idx;
+        data.fed += 1;
+        savePetData(data);
+        const after = getPetStage(data.type, data.fed);
+
+        if (typeof playSound === 'function') playSound(after.idx > beforeStageIdx ? 'clapping' : 'correct');
+        renderPetGotchi();
+
+        // 若觸發進化，彈出華麗慶祝視窗！
+        if (after.idx > beforeStageIdx) {
+            document.getElementById('evolve-emoji').innerText = after.stage.icon;
+            document.getElementById('evolve-name').innerText = after.stage.title;
+            document.getElementById('evolve-msg').innerText = `太厲害了！夥伴進化成「${after.stage.title}」！記得跟爸爸媽媽領取一個現實小獎勵喔 🎁`;
+            const modal = document.getElementById('pet-evolve-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        } else {
+            showToast(`😋 好好吃！成長值 +1`);
+        }
+    };
+
+    window.closePetEvolveModal = () => {
+        const modal = document.getElementById('pet-evolve-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    };
+
+    window.renderPetGotchi = () => {
+        const box = document.getElementById('pet-gotchi-container');
+        if (!box) return;
+        const data = getPetData();
+
+        // 尚未選蛋：顯示「三選一開局畫面」
+        if (!data.type || !PET_DB[data.type]) {
+            box.innerHTML = `
+                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 rounded-3xl p-5 text-white shadow-xl text-center">
+                    <div class="text-[11px] font-bold bg-white/20 inline-block px-3 py-1 rounded-full mb-2">2027 沖繩專屬夥伴</div>
+                    <h3 class="text-xl font-black mb-1">請奎奎選一顆夥伴蛋！</h3>
+                    <p class="text-xs text-blue-100 mb-4">完成下方旅遊任務餵食，陪牠從蛋一路進化！</p>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="choosePetEgg('dino')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <div class="text-4xl mb-1.5">🥚</div>
+                            <div class="text-xs font-black text-emerald-700">恐龍蛋</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">吃恐龍肉🍖</div>
+                        </button>
+                        <button onclick="choosePetEgg('dolphin')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <div class="text-4xl mb-1.5">🫧</div>
+                            <div class="text-xs font-black text-sky-700">海豚蛋</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">吃小魚乾🐟</div>
+                        </button>
+                        <button onclick="choosePetEgg('ultra')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <div class="text-4xl mb-1.5">🔮</div>
+                            <div class="text-xs font-black text-rose-600">光之巨人蛋</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">吃光結晶✨</div>
+                        </button>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        // 已選蛋：顯示電子雞養成螢幕
+        const pet = PET_DB[data.type];
+        const { stage, nextStage } = getPetStage(data.type, data.fed);
+        const availableFood = Math.max(0, getCompletedMissionCount() - data.fed);
+        const progressPercent = nextStage ? Math.min(100, Math.round((data.fed / nextStage.minFed) * 100)) : 100;
+        const nextHint = nextStage ? `再餵 ${nextStage.minFed - data.fed} 次就能進化！` : `🎉 已達最終傳說型態！`;
+
+        box.innerHTML = `
+            <div class="bg-gradient-to-br ${pet.theme} rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="bg-white/20 backdrop-blur-sm text-xs font-black px-3 py-1 rounded-full">${stage.title}</span>
+                    <button onclick="resetPetEgg()" class="text-white/60 hover:text-white text-xs px-2 py-1" title="重選夥伴蛋"><i class="fas fa-rotate-left"></i></button>
+                </div>
+
+                <!-- 電子雞主螢幕 -->
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 text-center border border-white/20 mb-4">
+                    <div id="pet-speech-bubble" class="bg-white text-gray-800 text-xs font-bold px-3 py-1.5 rounded-2xl inline-block shadow-sm mb-3 relative">
+                        ${stage.talk[0]}
+                    </div>
+                    <div class="my-2">
+                        <button id="pet-avatar-btn" onclick="pokePet()" class="text-7xl transition-transform duration-200 active:scale-125 drop-shadow-lg select-none cursor-pointer">
+                            ${stage.icon}
+                        </button>
+                    </div>
+                    <div class="text-[10px] text-white/80 mt-1">👆 點點牠可以摸摸頭互動喔！</div>
+                </div>
+
+                <!-- 成長經驗條 -->
+                <div class="mb-4">
+                    <div class="flex justify-between text-[11px] font-bold mb-1">
+                        <span>已餵食 ${data.fed} 次</span>
+                        <span>${nextHint}</span>
+                    </div>
+                    <div class="w-full bg-black/25 rounded-full h-2.5 overflow-hidden">
+                        <div class="bg-yellow-300 h-full rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                    </div>
+                </div>
+
+                <!-- 餵食按鈕 -->
+                <button onclick="feedPet()" class="w-full py-3.5 rounded-2xl font-black text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 ${availableFood > 0 ? 'bg-yellow-400 text-amber-950 animate-pulse' : 'bg-white/20 text-white/70'}">
+                    <span class="text-lg">${pet.foodIcon}</span>
+                    <span>${availableFood > 0 ? `餵食${pet.foodName} (剩餘 ${availableFood} 份)` : `完成下方任務獲得${pet.foodName}`}</span>
+                </button>
+            </div>`;
     };
 </script>
 </body>
