@@ -1907,6 +1907,19 @@ function initChecklistSync() {
                 const soundBoardHTML = `<div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 mb-6"><h3 class="text-xs font-bold text-gray-500 uppercase mb-3"><i class="fas fa-music mr-1"></i> 安撫音效板</h3><div class="grid grid-cols-3 gap-3"><button onclick="playSound('clapping')" class="aspect-square bg-yellow-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">👏</button><button onclick="playSound('laugh')" class="aspect-square bg-pink-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">😆</button><button onclick="playSound('fart')" class="aspect-square bg-amber-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">💨</button><button onclick="playSound('magic')" class="aspect-square bg-purple-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">✨</button><button onclick="playSound('wrong')" class="aspect-square bg-red-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">❌</button><button onclick="playSound('correct')" class="aspect-square bg-green-100 rounded-2xl text-2xl flex items-center justify-center shadow-sm active:scale-90 transition-transform">⭕</button></div></div>`;
                 
                 main.innerHTML = `<div class="animate-slide-up space-y-4">
+				<!-- 👇 新增這顆：機票與飯店憑證夾入口按鈕 -->
+                    <button onclick="openVoucherWallet()" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-4 rounded-2xl shadow-md flex items-center justify-between active:scale-95 transition-transform">
+                        <div class="flex items-center gap-3 text-left">
+                            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center text-xl"><i class="fas fa-ticket-alt"></i></div>
+                            <div>
+                                <div class="text-sm font-black tracking-wide">✈️ 機票與飯店憑證夾</div>
+                                <div class="text-[10px] text-blue-100">星宇 EVQJE8 · Yugaf Inn · 宜野灣王子</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right opacity-80"></i>
+                    </button>
+                    <!-- 👆 新增結束，下面接你原本的 SUPER TRAVEL TOOLS -->
+					
                     <div class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-1 rounded-3xl shadow-lg mb-2">
                         <div class="bg-white rounded-[1.3rem] p-5">
                             <div class="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-600 uppercase mb-4 text-center tracking-widest">
@@ -3662,6 +3675,205 @@ function initChecklistSync() {
         try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
         startHudClock();
         showToast(`🚗 已自動對焦至 Day ${currentDayIdx + 1} 導航點`);
+    };
+</script>
+<!-- ================= ✈️ 機票與飯店憑證夾 Modal ================= -->
+<div id="voucher-wallet-modal" class="fixed inset-0 z-[270] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeVoucherWallet()">
+    <div class="bg-slate-50 w-full max-w-md max-h-[88vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col animate-pop" onclick="event.stopPropagation()">
+        <!-- 頂部標題與分頁切換 -->
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white p-5 pb-4 shrink-0">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-black flex items-center gap-2"><i class="fas fa-passport text-amber-400"></i> 2027 沖繩憑證夾</h3>
+                <button onclick="closeVoucherWallet()" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center active:scale-90"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="flex bg-white/10 p-1 rounded-xl gap-1">
+                <button id="vw-tab-flight" onclick="switchVoucherTab('flight')" class="flex-1 py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition-all">✈️ 星宇機票</button>
+                <button id="vw-tab-hotel" onclick="switchVoucherTab('hotel')" class="flex-1 py-2 rounded-lg text-xs font-black text-white/80 transition-all">🏨 飯店訂單</button>
+            </div>
+        </div>
+
+        <!-- 內容捲動區 -->
+        <div class="p-4 overflow-y-auto space-y-4 flex-1">
+            <!-- 分頁 1：星宇航空機票 -->
+            <div id="vw-pane-flight" class="space-y-3">
+                <!-- 訂位代號卡 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex justify-between items-center">
+                    <div>
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">星宇航空訂位代號 (PNR)</div>
+                        <div class="text-2xl font-black text-indigo-700 font-mono tracking-widest mt-0.5">EVQJE8</div>
+                    </div>
+                    <button onclick="copyVoucherText('EVQJE8', '訂位代號')" class="bg-indigo-50 text-indigo-600 px-3 py-2 rounded-xl text-xs font-bold border border-indigo-200 active:scale-95">
+                        <i class="fas fa-copy mr-1"></i>複製
+                    </button>
+                </div>
+
+                <!-- 去回程航班卡 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="border-b border-slate-100 pb-3">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">去程 · 6/05 (六)</span>
+                            <span class="text-xs font-black text-slate-700">JX302 · A321neo</span>
+                        </div>
+                        <div class="flex items-center justify-between text-center mt-2">
+                            <div>
+                                <div class="text-xl font-black text-slate-800">13:10</div>
+                                <div class="text-[11px] font-bold text-slate-500">台中 RMQ (T2)</div>
+                            </div>
+                            <div class="flex-1 px-2 text-slate-300 text-xs font-bold">
+                                <div>1h 35m</div>
+                                <div class="border-t border-dashed border-slate-300 my-1"></div>
+                            </div>
+                            <div>
+                                <div class="text-xl font-black text-slate-800">15:45</div>
+                                <div class="text-[11px] font-bold text-slate-500">那霸 OKA (國際)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">回程 · 6/11 (五)</span>
+                            <span class="text-xs font-black text-slate-700">JX303 · A321neo</span>
+                        </div>
+                        <div class="flex items-center justify-between text-center mt-2">
+                            <div>
+                                <div class="text-xl font-black text-slate-800">16:45</div>
+                                <div class="text-[11px] font-bold text-slate-500">那霸 OKA (國際)</div>
+                            </div>
+                            <div class="flex-1 px-2 text-slate-300 text-xs font-bold">
+                                <div>1h 40m</div>
+                                <div class="border-t border-dashed border-slate-300 my-1"></div>
+                            </div>
+                            <div>
+                                <div class="text-xl font-black text-slate-800">17:25</div>
+                                <div class="text-[11px] font-bold text-slate-500">台中 RMQ (T2)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-[11px] text-slate-600 font-bold flex items-center justify-between border border-slate-100">
+                        <span><i class="fas fa-suitcase-rolling text-blue-500 mr-1"></i>託運 1件 23kg / 人</span>
+                        <span><i class="fas fa-briefcase text-amber-500 mr-1"></i>手提 7kg + 隨身1件</span>
+                    </div>
+                </div>
+
+                <!-- 旅客與座位明細 -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                    <div class="text-xs font-black text-slate-700 mb-1"><i class="fas fa-users text-indigo-500 mr-1"></i>旅客機票號碼與座位 (去/回同位)</div>
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <div>
+                            <div class="text-xs font-black text-slate-800">WU CHUN YU <span class="text-[10px] text-slate-400 font-normal">(爸)</span></div>
+                            <div class="text-[11px] font-mono text-slate-500 cursor-pointer" onclick="copyVoucherText('1892107268282', '爸爸機票號碼')">189 2107268282 <i class="fas fa-copy text-[9px] ml-0.5 text-slate-400"></i></div>
+                        </div>
+                        <span class="bg-indigo-600 text-white text-xs font-black px-2.5 py-1 rounded-lg font-mono">16H</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <div>
+                            <div class="text-xs font-black text-slate-800">LIN TING YU <span class="text-[10px] text-slate-400 font-normal">(媽)</span></div>
+                            <div class="text-[11px] font-mono text-slate-500 cursor-pointer" onclick="copyVoucherText('1892107268283', '媽媽機票號碼')">189 2107268283 <i class="fas fa-copy text-[9px] ml-0.5 text-slate-400"></i></div>
+                        </div>
+                        <span class="bg-pink-500 text-white text-xs font-black px-2.5 py-1 rounded-lg font-mono">16J</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <div>
+                            <div class="text-xs font-black text-slate-800">WU KUI HUAN <span class="text-[10px] text-slate-400 font-normal">(奎奎)</span></div>
+                            <div class="text-[11px] font-mono text-slate-500 cursor-pointer" onclick="copyVoucherText('1892107268284', '奎奎機票號碼')">189 2107268284 <i class="fas fa-copy text-[9px] ml-0.5 text-slate-400"></i></div>
+                        </div>
+                        <span class="bg-emerald-500 text-white text-xs font-black px-2.5 py-1 rounded-lg font-mono">16K</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分頁 2：飯店訂單 -->
+            <div id="vw-pane-hotel" class="space-y-3 hidden">
+                <!-- 飯店 1：名護 Yugaf Inn -->
+                <div class="bg-white rounded-2xl p-4 border-l-4 border-blue-500 shadow-sm space-y-2.5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-blue-100 text-blue-700 text-[10px] font-black px-2 py-0.5 rounded">Day 1~3 (6/5~6/8 · 3晚)</span>
+                            <h4 class="text-base font-black text-slate-800 mt-1">Yugaf Inn 飯店沖繩</h4>
+                            <div class="text-[11px] text-slate-400">Hotel Yugaf Inn Okinawa</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs border border-slate-100">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">訂單編號</span>
+                            <button onclick="copyVoucherText('1788180243', 'Yugaf Inn 訂單編號')" class="font-mono font-black text-blue-600">1788180243 <i class="fas fa-copy text-[10px] ml-1"></i></button>
+                        </div>
+                        <div class="flex justify-between"><span class="text-slate-500">房型</span><span class="font-bold text-slate-700">海景行政房 (3張單人床)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">狀態</span><span class="font-bold text-emerald-600">已付款 · 含早餐 · 15:00入住</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">停車</span><span class="font-bold text-slate-700">免費平面停車場</span></div>
+                        <div class="flex justify-between items-center pt-1 border-t border-slate-200/70">
+                            <span class="text-slate-500">MapCode</span>
+                            <button onclick="copyVoucherText('206 626 528*55', 'Yugaf Inn MapCode')" class="font-mono font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">206 626 528*55</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="tel:+81980517700" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-bold text-center active:bg-slate-200"><i class="fas fa-phone mr-1"></i>撥打電話</a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Yugaf+Inn+Okinawa" target="_blank" class="flex-1 bg-blue-600 text-white py-2 rounded-xl text-xs font-bold text-center active:bg-blue-700"><i class="fas fa-location-arrow mr-1"></i>Google 導航</a>
+                    </div>
+                </div>
+
+                <!-- 飯店 2：宜野灣王子 -->
+                <div class="bg-white rounded-2xl p-4 border-l-4 border-purple-500 shadow-sm space-y-2.5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-purple-100 text-purple-700 text-[10px] font-black px-2 py-0.5 rounded">Day 4~6 (6/8~6/11 · 3晚)</span>
+                            <h4 class="text-base font-black text-slate-800 mt-1">沖繩王子宜野灣海景大飯店</h4>
+                            <div class="text-[11px] text-slate-400">OKINAWA PRINCE HOTEL OCEAN VIEW GINOWAN</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-xs border border-slate-100">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">訂單編號</span>
+                            <button onclick="copyVoucherText('2062367465', '宜野灣王子訂單編號')" class="font-mono font-black text-purple-600">2062367465 <i class="fas fa-copy text-[10px] ml-1"></i></button>
+                        </div>
+                        <div class="flex justify-between"><span class="text-slate-500">房型</span><span class="font-bold text-slate-700">豪華海景雙床房 (38㎡)</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">狀態</span><span class="font-bold text-amber-600">2027/6/1 扣款 ¥103,713</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">入住/停車</span><span class="font-bold text-emerald-600">14:00提早入住 · 免費立體停車</span></div>
+                        <div class="flex justify-between items-center pt-1 border-t border-slate-200/70">
+                            <span class="text-slate-500">MapCode</span>
+                            <button onclick="copyVoucherText('33 403 331*41', '宜野灣王子 MapCode')" class="font-mono font-black text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">33 403 331*41</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="tel:+81988981110" class="flex-1 bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-bold text-center active:bg-slate-200"><i class="fas fa-phone mr-1"></i>撥打電話</a>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Okinawa+Prince+Hotel+Ocean+View+Ginowan" target="_blank" class="flex-1 bg-purple-600 text-white py-2 rounded-xl text-xs font-bold text-center active:bg-purple-700"><i class="fas fa-location-arrow mr-1"></i>Google 導航</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.openVoucherWallet = () => {
+        const m = document.getElementById('voucher-wallet-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+    };
+    window.closeVoucherWallet = () => {
+        const m = document.getElementById('voucher-wallet-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    };
+    window.switchVoucherTab = (tab) => {
+        const isFlight = tab === 'flight';
+        document.getElementById('vw-pane-flight').classList.toggle('hidden', !isFlight);
+        document.getElementById('vw-pane-hotel').classList.toggle('hidden', isFlight);
+        document.getElementById('vw-tab-flight').className = isFlight
+            ? "flex-1 py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition-all"
+            : "flex-1 py-2 rounded-lg text-xs font-black text-white/80 transition-all";
+        document.getElementById('vw-tab-hotel').className = !isFlight
+            ? "flex-1 py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition-all"
+            : "flex-1 py-2 rounded-lg text-xs font-black text-white/80 transition-all";
+    };
+    window.copyVoucherText = (text, label) => {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => showToast(`✅ 已複製${label}：${text}`));
+        } else {
+            showToast(`${label}：${text}`);
+        }
     };
 </script>
 </body>
