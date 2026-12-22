@@ -109,7 +109,7 @@
         @keyframes wave { 0%, 100% { height: 40%; } 50% { height: 100%; } }
         @keyframes dinoWalk { 0% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-3px) rotate(2deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-3px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0deg); } }
 
-        .animate-slide-up { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         .animate-pop { animation: pop 0.4s ease-in-out; }
         .animate-shake { animation: shake 0.3s ease-in-out 3; }
         .animate-dino { animation: dinoWalk 0.6s infinite linear; }
@@ -262,8 +262,8 @@
             <span class="text-[10px] font-bold text-gray-400">清單</span>
         </button>
         <button onclick="switchTab('missions')" class="nav-btn flex flex-col items-center justify-center w-full h-full group" id="btn-missions">
-            <div class="icon-box p-2 rounded-2xl mb-1 transition-all duration-300 group-active:scale-90"><i class="fas fa-medal text-xl text-gray-400"></i></div>
-            <span class="text-[10px] font-bold text-gray-400">成就</span>
+            <div class="icon-box p-2 rounded-2xl mb-1 transition-all duration-300 group-active:scale-90"><i class="fas fa-gamepad text-xl text-gray-400"></i></div>
+            <span class="text-[10px] font-bold text-gray-400">遊戲</span>
         </button>
         <button onclick="switchTab('tools')" class="nav-btn flex flex-col items-center justify-center w-full h-full group" id="btn-tools">
             <div class="icon-box p-2 rounded-2xl mb-1 transition-all duration-300 group-active:scale-90"><i class="fas fa-toolbox text-xl text-gray-400"></i></div>
@@ -1443,7 +1443,7 @@ function initChecklistSync() {
 
     // 2027 倒數計時器
     function updateCountdown() {
-        const tripStart = new Date(`${TRIP_YEAR}-06-05T13:15:00`).getTime();
+        const tripStart = new Date(`${TRIP_YEAR}-06-05T13:10:00`).getTime();
         const tripEnd = new Date(`${TRIP_YEAR}-06-11T23:59:59`).getTime();
         const now = new Date().getTime();
         const el = document.getElementById('countdown');
@@ -1477,7 +1477,7 @@ function initChecklistSync() {
                 let defaultIcon = 'toolbox';
                 if (btn.id.includes('itinerary')) defaultIcon = 'map-location-dot';
                 if (btn.id.includes('checklist')) defaultIcon = 'clipboard-list';
-                if (btn.id.includes('missions')) defaultIcon = 'medal';
+                if (btn.id.includes('missions')) defaultIcon = 'gamepad';
                 icon.className = `fas fa-${defaultIcon} text-xl text-gray-400`;
                 span.className = 'text-[10px] font-bold text-gray-400';
                 box.className = 'icon-box p-2 rounded-2xl mb-1 transition-all';
@@ -1547,7 +1547,7 @@ function initChecklistSync() {
             document.getElementById('bg-layer').style.backgroundImage = `url('${bg}')`;
         
         } else if (activeTab === 'missions') {
-            container.innerHTML = `<div class="text-center text-white/90 text-sm font-bold pt-2 drop-shadow-md">完成二刷任務獲得扭蛋代幣！</div>`;
+            container.innerHTML = `<div class="text-center text-white/90 text-sm font-bold pt-2 drop-shadow-md">🎮 奎奎的沖繩後座遊戲間</div>`;
             document.getElementById('bg-layer').style.backgroundImage = `url('${bgImages.MISSION}')`;
         }
     }
@@ -1743,22 +1743,30 @@ function initChecklistSync() {
                 <div class="mt-8 pt-4 border-t border-gray-100"><button onclick="resetChecklist('${currentChecklistFilter}')" class="w-full py-4 bg-slate-50 rounded-2xl text-xs text-gray-400 font-bold tracking-wide active:bg-slate-100 mb-2"><i class="fas fa-rotate-right mr-1"></i> 重置勾選狀態</button><button onclick="openGiftModal()" class="w-full py-4 bg-red-50 text-red-500 rounded-2xl text-lg font-bold shadow-sm active:scale-95 border border-red-100"><i class="fas fa-gift mr-2"></i> 管理伴手禮清單</button></div>
             </div>`;
 
-        // 3. 成就 (Missions - 2027 電子雞三選一養成版)
+        // 3. 遊戲間 (4 合 1 後座放電遊戲大廳)
         } else if (activeTab === 'missions') {
             main.innerHTML = `
             <div class="animate-slide-up space-y-4">
-                <!-- 🦖 2027 沖繩電子雞養成機 -->
-                <div id="pet-gotchi-container"></div>
-
-                <!-- 旅遊任務清單 (完成任務賺食物) -->
-                <div class="grid grid-cols-2 gap-3">
-                    ${missionsDB.map(m => {
-                        const isDone = localStorage.getItem(m.id) === '1'; 
-                        return `<div onclick="toggleMission('${m.id}')" class="glass-card rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2 relative transition-all cursor-pointer active:scale-95 border-2 ${isDone ? 'border-yellow-400 bg-yellow-50/80 shadow-md' : 'border-transparent opacity-80'}">${isDone ? '<div class="absolute top-2 right-2 text-yellow-500"><i class="fas fa-check-circle text-lg"></i></div>' : ''}<div class="text-3xl ${isDone ? 'text-yellow-500 animate-bounce' : 'text-blue-400'}"><i class="fas ${m.icon}"></i></div><div><div class="font-bold text-gray-800 text-sm mb-0.5">${m.title}</div><div class="text-[10px] text-gray-400 leading-tight">${m.desc}</div></div></div>`
-                    }).join('')}
+                <!-- 遊戲切換大廳按鈕 -->
+                <div class="bg-white rounded-3xl p-2 shadow-md border border-slate-100 grid grid-cols-4 gap-1.5">
+                    <button id="gm-tab-pet" onclick="switchMiniGame('pet')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-indigo-600 text-white shadow-sm">
+                        <span class="text-xl">🥚</span><span>電子雞</span>
+                    </button>
+                    <button id="gm-tab-memory" onclick="switchMiniGame('memory')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-slate-50 text-slate-600">
+                        <span class="text-xl">🃏</span><span>記憶翻牌</span>
+                    </button>
+                    <button id="gm-tab-whack" onclick="switchMiniGame('whack')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-slate-50 text-slate-600">
+                        <span class="text-xl">⚡</span><span>打怪獸</span>
+                    </button>
+                    <button id="gm-tab-draw" onclick="switchMiniGame('draw')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-slate-50 text-slate-600">
+                        <span class="text-xl">🦕</span><span>貼紙畫板</span>
+                    </button>
                 </div>
 
-                <!-- 相片回憶牆 -->
+                <!-- 遊戲主舞台 -->
+                <div id="minigame-stage"></div>
+
+                <!-- 保留原本的相片回憶牆 -->
                 <div class="glass-card rounded-3xl p-5 mt-4">
                     <h3 class="font-bold text-gray-800 mb-3 text-sm flex items-center gap-2"><i class="fas fa-images text-pink-500"></i> 沖繩相片回憶牆</h3>
                     <div id="gallery-grid" class="grid grid-cols-3 gap-2 min-h-[100px]"><div class="col-span-3 text-center py-4 text-gray-300"><i class="fas fa-spinner fa-spin"></i></div></div>
@@ -1766,7 +1774,7 @@ function initChecklistSync() {
                 <div class="h-12"></div>
             </div>`;
             setTimeout(() => {
-                renderPetGotchi();
+                switchMiniGame(currentMiniGame || 'pet');
                 loadGallery();
             }, 50);
 
@@ -3105,9 +3113,9 @@ function initChecklistSync() {
         if (currentDayIdx <= 2) { // Day 1 - Day 3 住名護 Yugaf Inn
             hotel = "Hotel Yugaf Inn Okinawa";
             info = "🏨 名護 Yugaf Inn (訂單: 1788180243)\n🔢 Mapcode: 206 626 528*55\n📞 電話: +81 980-51-7700";
-        } else { // Day 4 - Day 7 住浦添 Ala COOJU
-            hotel = "HOTEL Ala COOJU OKINAWA";
-            info = "🏨 浦添阿拉科喬 Ala COOJU (訂單: 1788173221)\n🔢 Mapcode: 33 341 780*30\n📞 電話: +81 98-943-5300";
+        } else { // Day 4 - Day 7 住沖繩王子宜野灣海景大飯店
+         hotel = "Okinawa Prince Hotel Ocean View Ginowan";
+         info = "🏨 宜野灣王子大飯店 (訂單: 2062367465)\n🔢 Mapcode: 33 403 331*41\n📞 電話: +81 98-898-1110";
         }
 
         if(confirm(`導航回今晚住宿基地？\n\n${info}`)) {
@@ -3137,9 +3145,7 @@ function initChecklistSync() {
         dayMap = L.map('day-map-container', { zoomControl: false, attributionControl: false });
         familyRadarLayer = L.layerGroup().addTo(dayMap);
         
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            maxZoom: 19
-        }).addTo(dayMap);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(dayMap);
 
         const latlngs = points.map(p => [p.lat, p.lon]);
         const polyline = L.polyline(latlngs, {color: '#3b82f6', weight: 4, opacity: 0.7, dashArray: '5, 10'}).addTo(dayMap);
@@ -3545,7 +3551,7 @@ function initChecklistSync() {
         target.mapcode = document.getElementById('qe-mapcode').value.trim();
         target.map = document.getElementById('qe-map').value.trim();
 
-        localStorage.setItem('custom_itinerary_2027_v2', JSON.stringify(itineraryDB));
+        localStorage.setItem('custom_itinerary_2027_v4', JSON.stringify(itineraryDB));
         closeQuickEditEvent();
         renderContent();
         showToast("✅ 行程已更新！");
@@ -3870,211 +3876,399 @@ function initChecklistSync() {
         }
     };
 </script>
-<!-- ================= 🥚 2027 沖繩電子雞養成引擎 ================= -->
-<div id="pet-evolve-modal" class="fixed inset-0 z-[280] bg-black/85 backdrop-blur-md hidden items-center justify-center p-5" onclick="closePetEvolveModal()">
-    <div class="bg-gradient-to-b from-amber-50 to-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl border-4 border-yellow-400 animate-pop relative" onclick="event.stopPropagation()">
-        <div class="text-xs font-black text-amber-500 tracking-widest uppercase mb-2">✨ EVOLUTION! ✨</div>
-        <h3 class="text-2xl font-black text-gray-800 mb-3">恭喜夥伴進化了！</h3>
-        <div id="evolve-emoji" class="text-7xl my-4 animate-bounce"></div>
-        <div id="evolve-name" class="text-xl font-black text-indigo-600 mb-1"></div>
-        <div id="evolve-msg" class="text-xs text-gray-500 mb-5 leading-relaxed"></div>
-        <button onclick="closePetEvolveModal()" class="w-full bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black py-3 rounded-2xl shadow-lg active:scale-95 transition-transform">太棒了！繼續冒險</button>
-    </div>
-</div>
-
+<!-- ================= 🎮 2027 奎奎 4 合 1 後座小遊戲引擎 ================= -->
 <script>
-    const PET_DB = {
+    let currentMiniGame = 'pet';
+    let whackTimer = null;
+    let whackPopTimer = null;
+
+    window.switchMiniGame = (gameId) => {
+        if (whackTimer) { clearInterval(whackTimer); whackTimer = null; }
+        if (whackPopTimer) { clearInterval(whackPopTimer); whackPopTimer = null; }
+
+        currentMiniGame = gameId;
+        ['pet', 'memory', 'whack', 'draw'].forEach(id => {
+            const btn = document.getElementById(`gm-tab-${id}`);
+            if (!btn) return;
+            btn.className = (id === gameId)
+                ? "py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-indigo-600 text-white shadow-md scale-[1.02]"
+                : "py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-slate-50 text-slate-600";
+        });
+
+        if (gameId === 'pet') renderFreePetGame();
+        if (gameId === 'memory') initMemoryGame(6);
+        if (gameId === 'whack') renderWhackGame();
+        if (gameId === 'draw') renderStickerDrawGame();
+    };
+
+    // 遊戲 1：🥚 真・電子雞（自由養成版，永久存檔）
+    const FREE_PET_DB = {
         dino: {
-            name: "恐龍蛋", foodName: "恐龍能量肉", foodIcon: "🍖", theme: "from-emerald-500 to-teal-600",
+            name: "恐龍蛋", food: "🍖", theme: "from-emerald-500 to-teal-600",
             stages: [
-                { minFed: 0, icon: "🥚", title: "Lv.1 神秘恐龍蛋", talk: ["叩叩叩...裡面好像有恐龍在動！", "快完成任務餵我，我想出來看沖繩！"] },
-                { minFed: 1, icon: "🐣", title: "Lv.2 破殼小暴龍", talk: ["嗷嗚！奎奎你好，我孵出來了！", "肚子餓餓，好想吃恐龍能量肉🍖！"] },
-                { minFed: 3, icon: "🦖", title: "Lv.3 墨鏡海灘龍", talk: ["沖繩的沙灘好好玩，一起去挖沙吧！", "我長大一點囉，離變身越來越近了！"] },
-                { minFed: 5, icon: "🦕", title: "Lv.4 衝浪大暴龍", talk: ["耶！我們去瀨底島看海吧！", "奎奎今天表現100分，再餵我就終極進化！"] },
-                { minFed: 7, icon: "🐉", title: "Lv.5 傳說光之裝甲龍", talk: ["吼！！我是最強的沖繩光之裝甲龍！", "謝謝奎奎陪我完成2027沖繩大冒險！"] }
+                { xp: 0, icon: "🥚", title: "Lv.1 神秘恐龍蛋" },
+                { xp: 3, icon: "🐣", title: "Lv.2 破殼小暴龍" },
+                { xp: 8, icon: "🦖", title: "Lv.3 墨鏡海灘龍" },
+                { xp: 15, icon: "🦕", title: "Lv.4 衝浪大暴龍" },
+                { xp: 25, icon: "🐉", title: "Lv.5 光之裝甲巨龍" }
             ]
         },
         dolphin: {
-            name: "海洋海豚蛋", foodName: "美味小魚乾", foodIcon: "🐟", theme: "from-sky-500 to-blue-600",
+            name: "海豚蛋", food: "🐟", theme: "from-sky-500 to-blue-600",
             stages: [
-                { minFed: 0, icon: "🫧", title: "Lv.1 閃亮海洋蛋", talk: ["咕嚕咕嚕...聽得到沖繩海浪的聲音！", "快收集小魚乾，幫我孵出來吧！"] },
-                { minFed: 1, icon: "🐠", title: "Lv.2 害羞小海豚", talk: ["啵啵！奎奎帶我去看美麗的大海！", "好想吃美味小魚乾🐟喔～"] },
-                { minFed: 3, icon: "🐬", title: "Lv.3 跳圈圈海豚", talk: ["看我跳高高！我們去海洋博看表演吧！", "奎奎今天有乖乖吃麵麵和飯飯嗎？"] },
-                { minFed: 5, icon: "🐳", title: "Lv.4 海洋博大明星", talk: ["哇～大家都幫我們拍拍手耶！", "再吃幾條小魚乾就能變身海神囉！"] },
-                { minFed: 7, icon: "👑", title: "Lv.5 沖繩海神守護者", talk: ["我是最閃亮的沖繩海神！守護奎奎一家！", "這趟沖繩二刷實在太好玩啦！"] }
+                { xp: 0, icon: "🫧", title: "Lv.1 閃亮海洋蛋" },
+                { xp: 3, icon: "🐠", title: "Lv.2 害羞小海豚" },
+                { xp: 8, icon: "🐬", title: "Lv.3 跳圈圈海豚" },
+                { xp: 15, icon: "🐳", title: "Lv.4 海洋博大明星" },
+                { xp: 25, icon: "👑", title: "Lv.5 沖繩海神守護者" }
             ]
         },
         ultra: {
-            name: "光之巨人蛋", foodName: "光之能量結晶", foodIcon: "✨", theme: "from-rose-500 to-indigo-600",
+            name: "光之巨人蛋", food: "✨", theme: "from-rose-500 to-indigo-600",
             stages: [
-                { minFed: 0, icon: "🔮", title: "Lv.1 神秘光之球", talk: ["閃耀著神秘的光芒...準備變身！", "完成任務收集光之能量，喚醒我吧！"] },
-                { minFed: 1, icon: "⚡", title: "Lv.2 實習小戰士", talk: ["恰！奎奎隊員，一起出發巡邏沖繩！", "能量不足，需要光之能量結晶✨！"] },
-                { minFed: 3, icon: "🦸‍♂️", title: "Lv.3 沖繩光之巨人", talk: ["十字光線準備！奎奎最勇敢了！", "去漫畫倉庫和PARCO尋找新裝備吧！"] },
-                { minFed: 5, icon: "🌟", title: "Lv.4 閃耀超人戰士", talk: ["光芒越來越強了！準備迎向最終型態！", "奎奎表現超棒，爸爸媽媽都說讚！"] },
-                { minFed: 7, icon: "🌌", title: "Lv.5 傳說宇宙光之王", talk: ["宇宙最強光之王降臨！任務圓滿達成！", "奎奎是永遠的超級英雄！"] }
+                { xp: 0, icon: "🔮", title: "Lv.1 神秘光之球" },
+                { xp: 3, icon: "⚡", title: "Lv.2 實習小戰士" },
+                { xp: 8, icon: "🦸‍♂️", title: "Lv.3 沖繩光之巨人" },
+                { xp: 15, icon: "🌟", title: "Lv.4 閃耀超人戰士" },
+                { xp: 25, icon: "🌌", title: "Lv.5 宇宙光之王" }
             ]
         }
     };
 
-    function getPetData() {
-        return JSON.parse(localStorage.getItem('kuku_pet_2027')) || { type: null, fed: 0 };
+    function getFreePet() {
+        return JSON.parse(localStorage.getItem('kuku_free_pet_2027')) || { type: null, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false };
     }
-    function savePetData(data) {
-        localStorage.setItem('kuku_pet_2027', JSON.stringify(data));
-    }
-    function getCompletedMissionCount() {
-        return missionsDB.filter(m => localStorage.getItem(m.id) === '1').length;
-    }
-    function getPetStage(type, fed) {
-        const stages = PET_DB[type].stages;
+    function saveFreePet(d) { localStorage.setItem('kuku_free_pet_2027', JSON.stringify(d)); }
+    function getFreePetStage(type, xp) {
+        const list = FREE_PET_DB[type].stages;
         let idx = 0;
-        stages.forEach((s, i) => { if (fed >= s.minFed) idx = i; });
-        return { idx, stage: stages[idx], nextStage: stages[idx + 1] || null };
+        list.forEach((s, i) => { if (xp >= s.xp) idx = i; });
+        return { idx, stage: list[idx], next: list[idx + 1] || null };
     }
 
-    window.choosePetEgg = (type) => {
-        savePetData({ type, fed: 0 });
+    window.selectFreePet = (type) => {
+        saveFreePet({ type, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false });
         if (typeof playSound === 'function') playSound('magic');
-        showToast(`🎉 選好了！開始孵化【${PET_DB[type].name}】！`);
-        renderPetGotchi();
+        renderFreePetGame();
     };
-
-    window.resetPetEgg = () => {
-        if (confirm("確定要重新選擇夥伴蛋嗎？（已完成的任務不會消失，可以重新餵食喔！）")) {
-            savePetData({ type: null, fed: 0 });
-            renderPetGotchi();
+    window.resetFreePet = () => {
+        if (confirm("確定要重新挑一顆蛋嗎？")) {
+            saveFreePet({ type: null, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false });
+            renderFreePetGame();
         }
     };
+    window.petAction = (act) => {
+        const d = getFreePet();
+        if (!d.type) return;
+        const oldStage = getFreePetStage(d.type, d.xp).idx;
+        let msg = "";
 
-    window.pokePet = () => {
-        const data = getPetData();
-        if (!data.type) return;
-        const { stage } = getPetStage(data.type, data.fed);
-        const talks = stage.talk;
-        const randomTalk = talks[Math.floor(Math.random() * talks.length)];
-        const bubble = document.getElementById('pet-speech-bubble');
-        const avatar = document.getElementById('pet-avatar-btn');
-        if (bubble) bubble.innerText = randomTalk;
-        if (avatar) {
-            avatar.classList.add('scale-125', '-translate-y-2');
-            setTimeout(() => avatar.classList.remove('scale-125', '-translate-y-2'), 200);
-        }
-        if (typeof playSound === 'function') playSound('laugh');
-    };
-
-    window.feedPet = () => {
-        const data = getPetData();
-        if (!data.type) return;
-        const availableFood = Math.max(0, getCompletedMissionCount() - data.fed);
-        if (availableFood <= 0) {
-            showToast("先完成下方的沖繩任務，就能獲得食物喔！");
-            return;
-        }
-        const beforeStageIdx = getPetStage(data.type, data.fed).idx;
-        data.fed += 1;
-        savePetData(data);
-        const after = getPetStage(data.type, data.fed);
-
-        if (typeof playSound === 'function') playSound(after.idx > beforeStageIdx ? 'clapping' : 'correct');
-        renderPetGotchi();
-
-        // 若觸發進化，彈出華麗慶祝視窗！
-        if (after.idx > beforeStageIdx) {
-            document.getElementById('evolve-emoji').innerText = after.stage.icon;
-            document.getElementById('evolve-name').innerText = after.stage.title;
-            document.getElementById('evolve-msg').innerText = `太厲害了！夥伴進化成「${after.stage.title}」！記得跟爸爸媽媽領取一個現實小獎勵喔 🎁`;
-            const modal = document.getElementById('pet-evolve-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+        if (act === 'sleep') {
+            d.sleeping = !d.sleeping;
+            if (!d.sleeping) { d.mood = Math.min(100, d.mood + 15); msg = "早安！睡得好飽喔☀️"; }
+            else { msg = "晚安 Zzz... 🌙"; }
         } else {
-            showToast(`😋 好好吃！成長值 +1`);
+            if (d.sleeping) { showToast("牠正在睡覺喔，先點太陽叫醒牠！"); return; }
+            d.xp += 1;
+            if (act === 'feed') { d.hunger = Math.min(100, d.hunger + 25); d.clean = Math.max(20, d.clean - 10); msg = "好好吃喔！謝謝奎奎😋"; if (typeof playSound === 'function') playSound('correct'); }
+            if (act === 'clean') { d.clean = 100; d.mood = Math.min(100, d.mood + 10); msg = "洗香香！泡泡好好玩🫧"; if (typeof playSound === 'function') playSound('magic'); }
+            if (act === 'play') { d.mood = 100; d.hunger = Math.max(20, d.hunger - 15); msg = "耶！一起玩球好開心⚽"; if (typeof playSound === 'function') playSound('laugh'); }
+        }
+
+        saveFreePet(d);
+        const newStage = getFreePetStage(d.type, d.xp);
+        renderFreePetGame(msg);
+        if (newStage.idx > oldStage) {
+            if (typeof playSound === 'function') playSound('clapping');
+            showToast(`🎉 太棒了！進化成【${newStage.stage.title}】！`);
         }
     };
 
-    window.closePetEvolveModal = () => {
-        const modal = document.getElementById('pet-evolve-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    };
+    function renderFreePetGame(customMsg) {
+        const stageEl = document.getElementById('minigame-stage');
+        if (!stageEl) return;
+        const d = getFreePet();
 
-    window.renderPetGotchi = () => {
-        const box = document.getElementById('pet-gotchi-container');
-        if (!box) return;
-        const data = getPetData();
-
-        // 尚未選蛋：顯示「三選一開局畫面」
-        if (!data.type || !PET_DB[data.type]) {
-            box.innerHTML = `
-                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 rounded-3xl p-5 text-white shadow-xl text-center">
-                    <div class="text-[11px] font-bold bg-white/20 inline-block px-3 py-1 rounded-full mb-2">2027 沖繩專屬夥伴</div>
+        if (!d.type || !FREE_PET_DB[d.type]) {
+            stageEl.innerHTML = `
+                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 rounded-3xl p-6 text-white shadow-xl text-center">
                     <h3 class="text-xl font-black mb-1">請奎奎選一顆夥伴蛋！</h3>
-                    <p class="text-xs text-blue-100 mb-4">完成下方旅遊任務餵食，陪牠從蛋一路進化！</p>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <button onclick="choosePetEgg('dino')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <div class="text-4xl mb-1.5">🥚</div>
-                            <div class="text-xs font-black text-emerald-700">恐龍蛋</div>
-                            <div class="text-[9px] text-gray-400 mt-0.5">吃恐龍肉🍖</div>
+                    <p class="text-xs text-blue-100 mb-5">每天餵飯、洗澡、玩球，陪牠一路長大進化！</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="selectFreePet('dino')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <span class="text-5xl mb-2">🥚</span><span class="text-sm font-black text-emerald-700">恐龍蛋</span>
                         </button>
-                        <button onclick="choosePetEgg('dolphin')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <div class="text-4xl mb-1.5">🫧</div>
-                            <div class="text-xs font-black text-sky-700">海豚蛋</div>
-                            <div class="text-[9px] text-gray-400 mt-0.5">吃小魚乾🐟</div>
+                        <button onclick="selectFreePet('dolphin')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <span class="text-5xl mb-2">🫧</span><span class="text-sm font-black text-sky-700">海豚蛋</span>
                         </button>
-                        <button onclick="choosePetEgg('ultra')" class="bg-white/95 text-gray-800 rounded-2xl p-3 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <div class="text-4xl mb-1.5">🔮</div>
-                            <div class="text-xs font-black text-rose-600">光之巨人蛋</div>
-                            <div class="text-[9px] text-gray-400 mt-0.5">吃光結晶✨</div>
+                        <button onclick="selectFreePet('ultra')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
+                            <span class="text-5xl mb-2">🔮</span><span class="text-sm font-black text-rose-600">光之巨人</span>
                         </button>
                     </div>
                 </div>`;
             return;
         }
 
-        // 已選蛋：顯示電子雞養成螢幕
-        const pet = PET_DB[data.type];
-        const { stage, nextStage } = getPetStage(data.type, data.fed);
-        const availableFood = Math.max(0, getCompletedMissionCount() - data.fed);
-        const progressPercent = nextStage ? Math.min(100, Math.round((data.fed / nextStage.minFed) * 100)) : 100;
-        const nextHint = nextStage ? `再餵 ${nextStage.minFed - data.fed} 次就能進化！` : `🎉 已達最終傳說型態！`;
+        const pet = FREE_PET_DB[d.type];
+        const { stage, next } = getFreePetStage(d.type, d.xp);
+        const msg = customMsg || (d.sleeping ? "Zzz... 好夢中 🌙" : "點下面的按鈕陪我玩吧！");
 
-        box.innerHTML = `
-            <div class="bg-gradient-to-br ${pet.theme} rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+        stageEl.innerHTML = `
+            <div class="bg-gradient-to-br ${d.sleeping ? 'from-slate-800 to-indigo-950' : pet.theme} rounded-3xl p-5 text-white shadow-xl transition-colors duration-500">
                 <div class="flex justify-between items-center mb-3">
-                    <span class="bg-white/20 backdrop-blur-sm text-xs font-black px-3 py-1 rounded-full">${stage.title}</span>
-                    <button onclick="resetPetEgg()" class="text-white/60 hover:text-white text-xs px-2 py-1" title="重選夥伴蛋"><i class="fas fa-rotate-left"></i></button>
-                </div>
-
-                <!-- 電子雞主螢幕 -->
-                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 text-center border border-white/20 mb-4">
-                    <div id="pet-speech-bubble" class="bg-white text-gray-800 text-xs font-bold px-3 py-1.5 rounded-2xl inline-block shadow-sm mb-3 relative">
-                        ${stage.talk[0]}
+                    <span class="bg-white/20 text-xs font-black px-3 py-1 rounded-full">${stage.title}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold bg-black/20 px-2.5 py-1 rounded-full">成長值 ${d.xp}${next ? ` / ${next.xp}` : ' MAX'}</span>
+                        <button onclick="resetFreePet()" class="text-white/60 hover:text-white text-xs p-1"><i class="fas fa-rotate-left"></i></button>
                     </div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 text-center border border-white/20 mb-4">
+                    <div class="bg-white text-gray-800 text-xs font-bold px-3.5 py-1.5 rounded-full inline-block shadow-sm mb-3">${msg}</div>
                     <div class="my-2">
-                        <button id="pet-avatar-btn" onclick="pokePet()" class="text-7xl transition-transform duration-200 active:scale-125 drop-shadow-lg select-none cursor-pointer">
-                            ${stage.icon}
-                        </button>
-                    </div>
-                    <div class="text-[10px] text-white/80 mt-1">👆 點點牠可以摸摸頭互動喔！</div>
-                </div>
-
-                <!-- 成長經驗條 -->
-                <div class="mb-4">
-                    <div class="flex justify-between text-[11px] font-bold mb-1">
-                        <span>已餵食 ${data.fed} 次</span>
-                        <span>${nextHint}</span>
-                    </div>
-                    <div class="w-full bg-black/25 rounded-full h-2.5 overflow-hidden">
-                        <div class="bg-yellow-300 h-full rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                        <div onclick="petAction('play')" class="text-8xl inline-block cursor-pointer active:scale-125 transition-transform select-none ${d.sleeping ? 'opacity-60' : 'animate-bounce'}">${d.sleeping ? '😴' : stage.icon}</div>
                     </div>
                 </div>
-
-                <!-- 餵食按鈕 -->
-                <button onclick="feedPet()" class="w-full py-3.5 rounded-2xl font-black text-sm shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2 ${availableFood > 0 ? 'bg-yellow-400 text-amber-950 animate-pulse' : 'bg-white/20 text-white/70'}">
-                    <span class="text-lg">${pet.foodIcon}</span>
-                    <span>${availableFood > 0 ? `餵食${pet.foodName} (剩餘 ${availableFood} 份)` : `完成下方任務獲得${pet.foodName}`}</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2 mb-4 text-[10px] font-bold">
+                    <div class="bg-black/20 p-2 rounded-xl">
+                        <div class="flex justify-between mb-1"><span>🍖 飽足</span><span>${d.hunger}%</span></div>
+                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-amber-300 h-1.5 rounded-full" style="width:${d.hunger}%"></div></div>
+                    </div>
+                    <div class="bg-black/20 p-2 rounded-xl">
+                        <div class="flex justify-between mb-1"><span>💖 心情</span><span>${d.mood}%</span></div>
+                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-pink-300 h-1.5 rounded-full" style="width:${d.mood}%"></div></div>
+                    </div>
+                    <div class="bg-black/20 p-2 rounded-xl">
+                        <div class="flex justify-between mb-1"><span>🫧 清潔</span><span>${d.clean}%</span></div>
+                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-sky-300 h-1.5 rounded-full" style="width:${d.clean}%"></div></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="petAction('feed')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">${pet.food}</span>餵食</button>
+                    <button onclick="petAction('clean')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">🫧</span>洗澡</button>
+                    <button onclick="petAction('play')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">⚽</span>玩球</button>
+                    <button onclick="petAction('sleep')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">${d.sleeping ? '☀️' : '🌙'}</span>${d.sleeping ? '起床' : '睡覺'}</button>
+                </div>
             </div>`;
+    }
+
+    // 遊戲 2：🃏 沖繩恐龍＆海洋「記憶翻牌」
+    let memCards = [], memFlipped = [], memMatched = 0, memLock = false, memSize = 6;
+    const MEM_ICONS = ['🦖', '🐬', '🦈', '🦸‍♂️', '🍍', '🐢'];
+
+    window.initMemoryGame = (size) => {
+        memSize = size;
+        const icons = MEM_ICONS.slice(0, size / 2);
+        memCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        memFlipped = []; memMatched = 0; memLock = false;
+        renderMemoryBoard();
     };
+
+    window.flipMemCard = (idx) => {
+        if (memLock || memFlipped.includes(idx)) return;
+        const cardEl = document.getElementById(`mem-card-${idx}`);
+        if (!cardEl || cardEl.dataset.matched === '1') return;
+
+        cardEl.innerText = memCards[idx];
+        cardEl.classList.remove('bg-indigo-500', 'text-white');
+        cardEl.classList.add('bg-white', 'border-2', 'border-indigo-400', 'scale-105');
+        memFlipped.push(idx);
+
+        if (memFlipped.length === 2) {
+            memLock = true;
+            const [i1, i2] = memFlipped;
+            if (memCards[i1] === memCards[i2]) {
+                document.getElementById(`mem-card-${i1}`).dataset.matched = '1';
+                document.getElementById(`mem-card-${i2}`).dataset.matched = '1';
+                memMatched += 2; memFlipped = []; memLock = false;
+                if (typeof playSound === 'function') playSound('correct');
+                if (memMatched === memSize) {
+                    setTimeout(() => {
+                        if (typeof playSound === 'function') playSound('clapping');
+                        showToast("🎉 奎奎好厲害！全部配對成功！");
+                    }, 300);
+                }
+            } else {
+                setTimeout(() => {
+                    [i1, i2].forEach(i => {
+                        const el = document.getElementById(`mem-card-${i}`);
+                        if (el) {
+                            el.innerText = '❓';
+                            el.classList.add('bg-indigo-500', 'text-white');
+                            el.classList.remove('bg-white', 'border-2', 'border-indigo-400', 'scale-105');
+                        }
+                    });
+                    memFlipped = []; memLock = false;
+                }, 700);
+            }
+        }
+    };
+
+    function renderMemoryBoard() {
+        const stageEl = document.getElementById('minigame-stage');
+        if (!stageEl) return;
+        const cols = memSize === 6 ? 'grid-cols-3' : 'grid-cols-4';
+        stageEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-5 shadow-md border border-slate-100">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-black text-gray-800 text-base">🃏 沖繩記憶翻牌</h3>
+                    <div class="flex gap-1.5">
+                        <button onclick="initMemoryGame(6)" class="px-3 py-1 rounded-xl text-xs font-black ${memSize===6?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600'}">簡單 6張</button>
+                        <button onclick="initMemoryGame(12)" class="px-3 py-1 rounded-xl text-xs font-black ${memSize===12?'bg-indigo-600 text-white':'bg-slate-100 text-slate-600'}">挑戰 12張</button>
+                    </div>
+                </div>
+                <div class="grid ${cols} gap-3">
+                    ${memCards.map((_, idx) => `
+                        <button id="mem-card-${idx}" onclick="flipMemCard(${idx})" class="aspect-square bg-indigo-500 text-white rounded-2xl text-4xl flex items-center justify-center shadow-md active:scale-95 transition-all select-none">❓</button>
+                    `).join('')}
+                </div>
+                <button onclick="initMemoryGame(${memSize})" class="w-full mt-4 py-3 bg-slate-100 text-slate-600 rounded-2xl text-xs font-black active:scale-95">🔄 重新洗牌</button>
+            </div>`;
+    }
+
+    // 遊戲 3：⚡ 光之巨人「打怪獸」 (30秒限時反應)
+    let whackScore = 0, whackTimeLeft = 30, whackActiveHole = -1;
+    const MONSTERS = ['👾', '🐙', '🦖', '👻'];
+
+    window.startWhackGame = () => {
+        if (whackTimer) clearInterval(whackTimer);
+        if (whackPopTimer) clearInterval(whackPopTimer);
+        whackScore = 0; whackTimeLeft = 30;
+        document.getElementById('whack-score').innerText = '0';
+        document.getElementById('whack-time').innerText = '30s';
+        document.getElementById('whack-start-btn').classList.add('hidden');
+
+        whackPopTimer = setInterval(() => {
+            if (whackActiveHole !== -1) {
+                const oldEl = document.getElementById(`whack-hole-${whackActiveHole}`);
+                if (oldEl) oldEl.innerText = '';
+            }
+            whackActiveHole = Math.floor(Math.random() * 9);
+            const el = document.getElementById(`whack-hole-${whackActiveHole}`);
+            if (el) el.innerText = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+        }, 850);
+
+        whackTimer = setInterval(() => {
+            whackTimeLeft--;
+            const tEl = document.getElementById('whack-time');
+            if (tEl) tEl.innerText = `${whackTimeLeft}s`;
+            if (whackTimeLeft <= 0) {
+                clearInterval(whackTimer); clearInterval(whackPopTimer);
+                if (whackActiveHole !== -1) {
+                    const oldEl = document.getElementById(`whack-hole-${whackActiveHole}`);
+                    if (oldEl) oldEl.innerText = '';
+                }
+                whackActiveHole = -1;
+                if (typeof playSound === 'function') playSound('clapping');
+                const stars = whackScore >= 15 ? '⭐⭐⭐' : (whackScore >= 8 ? '⭐⭐' : '⭐');
+                showToast(`🎉 時間到！奎奎打倒 ${whackScore} 隻怪獸！獲得 ${stars}`);
+                const btn = document.getElementById('whack-start-btn');
+                if (btn) { btn.innerText = `再玩一次！(上次 ${whackScore} 分 ${stars})`; btn.classList.remove('hidden'); }
+            }
+        }, 1000);
+    };
+
+    window.hitMonster = (idx) => {
+        if (idx !== whackActiveHole) return;
+        whackScore++;
+        document.getElementById('whack-score').innerText = whackScore;
+        const el = document.getElementById(`whack-hole-${idx}`);
+        if (el) {
+            el.innerText = '💥';
+            setTimeout(() => { if (el.innerText === '💥') el.innerText = ''; }, 250);
+        }
+        whackActiveHole = -1;
+        if (typeof playSound === 'function') playSound('correct');
+    };
+
+    function renderWhackGame() {
+        const stageEl = document.getElementById('minigame-stage');
+        if (!stageEl) return;
+        stageEl.innerHTML = `
+            <div class="bg-gradient-to-br from-rose-500 to-indigo-600 rounded-3xl p-5 text-white shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-black text-lg">⚡ 光之巨人打怪獸</h3>
+                    <div class="flex gap-2 text-xs font-black">
+                        <span class="bg-black/25 px-3 py-1 rounded-full">得分 <span id="whack-score" class="text-yellow-300">0</span></span>
+                        <span class="bg-black/25 px-3 py-1 rounded-full">⏱️ <span id="whack-time">30s</span></span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    ${[0,1,2,3,4,5,6,7,8].map(i => `
+                        <button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-5xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
+                    `).join('')}
+                </div>
+                <button id="whack-start-btn" onclick="startWhackGame()" class="w-full py-3.5 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
+            </div>`;
+    }
+
+    // 遊戲 4：🦕 恐龍貼紙畫板 (支援 iPad 觸控繪圖 + 一鍵蓋貼紙印章)
+    let drawColor = '#ef4444', drawMode = 'brush', currentStamp = '🦖', isDrawingNow = false;
+
+    window.setDrawBrush = (color) => { drawMode = 'brush'; drawColor = color; showToast("🖌️ 畫筆模式"); };
+    window.setDrawStamp = (emoji) => { drawMode = 'stamp'; currentStamp = emoji; showToast(`印章模式：點畫布蓋出 ${emoji}`); };
+    window.clearStickerCanvas = () => {
+        const cvs = document.getElementById('sticker-canvas');
+        if (cvs) cvs.getContext('2d').clearRect(0, 0, cvs.width, cvs.height);
+    };
+
+    function renderStickerDrawGame() {
+        const stageEl = document.getElementById('minigame-stage');
+        if (!stageEl) return;
+        stageEl.innerHTML = `
+            <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-100">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-black text-gray-800 text-base">🦕 恐龍貼紙畫板</h3>
+                    <button onclick="clearStickerCanvas()" class="bg-red-50 text-red-500 px-3 py-1 rounded-xl text-xs font-black active:scale-95">🗑️ 全部清除</button>
+                </div>
+                <canvas id="sticker-canvas" width="600" height="420" class="w-full h-64 bg-sky-50/50 border-2 border-dashed border-sky-200 rounded-2xl touch-none cursor-crosshair mb-3"></canvas>
+                <div class="text-[10px] font-bold text-gray-400 mb-1.5">點選印章，再點畫布就能蓋章：</div>
+                <div class="grid grid-cols-6 gap-1.5 mb-3">
+                    ${['🦖','🦕','🐬','🦸‍♂️','☀️','🎆'].map(em => `
+                        <button onclick="setDrawStamp('${em}')" class="bg-amber-50 border border-amber-200 py-2 rounded-xl text-2xl active:scale-90 transition-transform">${em}</button>
+                    `).join('')}
+                </div>
+                <div class="text-[10px] font-bold text-gray-400 mb-1.5">自由畫筆顏色：</div>
+                <div class="flex justify-between gap-2">
+                    ${['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#1e293b'].map(c => `
+                        <button onclick="setDrawBrush('${c}')" class="flex-1 h-9 rounded-xl shadow-sm border-2 border-white active:scale-90 transition-transform" style="background:${c}"></button>
+                    `).join('')}
+                </div>
+            </div>`;
+
+        const cvs = document.getElementById('sticker-canvas');
+        const ctx = cvs.getContext('2d');
+        const getPos = (e) => {
+            const rect = cvs.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (clientX - rect.left) * (cvs.width / rect.width), y: (clientY - rect.top) * (cvs.height / rect.height) };
+        };
+        const startAct = (e) => {
+            e.preventDefault();
+            const pos = getPos(e);
+            if (drawMode === 'stamp') {
+                ctx.font = "56px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(currentStamp, pos.x, pos.y);
+                if (typeof playSound === 'function') playSound('magic');
+                return;
+            }
+            isDrawingNow = true; ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+        };
+        const moveAct = (e) => {
+            if (!isDrawingNow || drawMode !== 'brush') return;
+            e.preventDefault();
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y); ctx.strokeStyle = drawColor; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.stroke();
+        };
+        const endAct = () => { isDrawingNow = false; };
+
+        cvs.addEventListener('mousedown', startAct);
+        cvs.addEventListener('mousemove', moveAct);
+        window.addEventListener('mouseup', endAct);
+        cvs.addEventListener('touchstart', startAct, { passive: false });
+        cvs.addEventListener('touchmove', moveAct, { passive: false });
+        cvs.addEventListener('touchend', endAct);
+    }
 </script>
 </body>
 </html>
