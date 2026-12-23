@@ -4216,11 +4216,11 @@ function initChecklistSync() {
                     <span class="bg-black/25 px-3 py-1 rounded-full">⏱️ <span id="whack-time">30s</span></span>
                 </div>
                 <!-- 鎖定 max-w-[320px] 確保 iPad mini 直立也能一頁完整顯示 -->
-                <div class="grid grid-cols-3 gap-2.5 max-w-[320px] mx-auto mb-4">
-                    ${[0,1,2,3,4,5,6,7,8].map(i => `
-                        <button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-4xl sm:text-5xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
-                    `).join('')}
-                </div>
+                <div class="grid grid-cols-3 gap-3 max-w-[460px] mx-auto mb-4">
+					${[0,1,2,3,4,5,6,7,8].map(i => `
+					<button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-5xl sm:text-6xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
+					`).join('')}
+				</div>
                 <button id="whack-start-btn" onclick="startWhackGame()" class="w-full max-w-[320px] mx-auto block py-3 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
             </div>`;
     }
