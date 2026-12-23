@@ -214,39 +214,42 @@
         <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/10 to-slate-100/90"></div>
     </div>
 
-    <div class="z-10 pt-safe-top px-5 pb-2 flex-shrink-0">
-        <div class="flex justify-between items-start pt-5 mb-2 text-white">
-            <div class="flex-1 mr-2">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="bg-blue-600 px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase shadow-lg border border-blue-400/30">2027 沖繩二刷</span>
-                    <div id="countdown" class="text-[10px] font-mono font-medium opacity-90 bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10">計算中...</div>
+    <div class="z-10 pt-safe-top px-4 pb-1.5 flex-shrink-0">
+        <!-- v22.0 極簡單行頂部列 -->
+        <div class="flex justify-between items-center pt-3 mb-2 text-white gap-2">
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                    <span class="bg-cyan-600/90 px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider uppercase shadow whitespace-nowrap border border-white/20">2027 沖繩二刷</span>
+                    <div id="countdown" class="text-[10px] font-mono font-bold opacity-90 bg-black/35 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10 whitespace-nowrap truncate">計算中...</div>
                 </div>
-                
-                <h1 onclick="triggerAdmin()" class="text-3xl font-black tracking-tight drop-shadow-lg leading-tight cursor-pointer select-none">奎奎全家<br>沖繩遊 🦕</h1>
-
-                <p id="date-info" class="text-sm opacity-95 font-medium mt-1.5 text-blue-100 drop-shadow-md"><i class="fas fa-calendar-alt mr-1"></i>6/05 (六) - 6/11 (五) · 3+3黃金版</p>
+                <div class="flex items-baseline gap-2">
+                    <h1 onclick="triggerAdmin()" class="text-xl sm:text-2xl font-black tracking-tight drop-shadow-md cursor-pointer select-none whitespace-nowrap">奎奎沖繩遊 🦕</h1>
+                    <p id="date-info" class="text-[11px] opacity-85 font-bold text-cyan-100 truncate">6/05 - 6/11</p>
+                </div>
             </div>
             
-            <div class="flex gap-2 flex-col items-end">
-                <div class="flex gap-2">
-                    <button onclick="toggleRainMode()" id="rain-btn" class="glass-dark px-3 py-2 rounded-2xl text-center shadow-lg min-w-[50px] active:scale-95 transition-all border border-white/20">
-                        <i id="rain-icon" class="fas fa-sun text-xl mb-1 block text-yellow-400"></i>
-                        <span id="rain-text" class="text-[9px] font-bold opacity-90">晴天</span>
-                    </button>
+            <!-- 右側精簡工具膠囊 -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleRainMode()" id="rain-btn" class="glass-dark px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-all border border-white/20">
+                    <i id="rain-icon" class="fas fa-sun text-sm text-yellow-400"></i>
+                    <span id="rain-text" class="text-[10px] font-bold">晴天</span>
+                </button>
 
-                    <div class="glass-dark px-3 py-2 rounded-2xl text-center shadow-lg min-w-[70px] active:scale-95 transition-transform cursor-pointer" onclick="initWeather()">
-                        <i id="weather-icon" class="fas fa-spinner fa-spin text-xl mb-1 block text-blue-300"></i>
-                        <span id="weather-temp" class="text-sm font-bold">...</span>
-                        <div id="weather-loc" class="text-[9px] opacity-70 mt-0.5">重整</div>
+                <div class="glass-dark px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-transform cursor-pointer border border-white/20" onclick="initWeather()">
+                    <i id="weather-icon" class="fas fa-spinner fa-spin text-sm text-blue-300"></i>
+                    <div class="leading-none text-left">
+                        <div id="weather-temp" class="text-xs font-black">...</div>
+                        <div id="weather-loc" class="text-[8px] opacity-75">重整</div>
                     </div>
                 </div>
-                <button onclick="toggleVoiceMemo()" class="glass-dark w-10 h-10 rounded-full flex items-center justify-center active:bg-pink-500 transition-colors border border-white/20" title="語音日記">
-                     <i class="fas fa-microphone text-white"></i>
+
+                <button onclick="toggleVoiceMemo()" class="glass-dark w-8 h-8 rounded-xl flex items-center justify-center active:bg-pink-500 transition-colors border border-white/20" title="語音日記">
+                     <i class="fas fa-microphone text-xs text-white"></i>
                 </button>
             </div>
         </div>
 
-        <div id="sub-nav-container" class="mt-1 min-h-[44px]"></div>
+        <div id="sub-nav-container" class="mt-0.5 min-h-[40px]"></div>
     </div>
     
     <div id="main-scroll" class="flex-1 overflow-y-auto p-4 pb-36 z-10 scroll-smooth rounded-t-[2.5rem] bg-slate-50 shadow-[0_-10px_40px_rgba(0,0,0,0.15)] relative top-2">
@@ -1570,7 +1573,7 @@ function initChecklistSync() {
     function renderContent() {
         const main = document.getElementById('main-scroll');
         
-        // 1. 行程 (Itinerary - 支援置頂匯率、A/B 雙方案、自動高亮與一鍵微調)
+       // 1. 行程 (v22.0 現代儀表板：精簡匯率 + 行程/大地圖雙切換 + Bento便當盒 + 焦點快衝條)
         if (activeTab === 'itinerary') {
             const d = itineraryDB[currentDayIdx];
             const activePlanKey = d.planGroup ? (planSelection[d.planGroup] || 'A') : null;
@@ -1582,131 +1585,210 @@ function initChecklistSync() {
             const diaryKey = `diary27_${d.day}`;
             const savedDiary = localStorage.getItem(diaryKey) || "";
             const tideInfo = tideDB[d.day] || { sun: "19:21" };
-            
-            let weatherColor = "text-yellow-400";
-            if(d.weather && d.weather.icon.includes('rain')) weatherColor = "text-blue-400";
-            if(d.weather && d.weather.icon.includes('cloud')) weatherColor = "text-gray-400";
-            if(d.weather && d.weather.icon.includes('wind')) weatherColor = "text-teal-400";
+            const viewMode = (typeof itineraryViewMode !== 'undefined') ? itineraryViewMode : 'timeline';
+            const bentoClosed = (typeof isBentoCollapsed !== 'undefined') ? isBentoCollapsed : false;
 
             const curHomeJpy = parseFloat(homeFxInputVal) || 0;
             const curHomeTwd = Math.round(curHomeJpy * CURRENT_RATE);
             const curHomeTaxFreeTwd = Math.round((curHomeJpy / 1.1) * CURRENT_RATE);
 
-            // 計算當下時間 (分鐘數)，用於高亮正在進行的行程
+            // 計算當下時間與「下一站 / 進行中」焦點站點
             const now = new Date();
             const nowMins = now.getHours() * 60 + now.getMinutes();
+            const parseTimeMins = (tStr) => {
+                if (!tStr || !tStr.includes(':')) return -1;
+                const [hh, mm] = tStr.split(':').map(Number);
+                return hh * 60 + mm;
+            };
+
+            let focusEvent = null;
+            currentEvents.forEach((e, idx) => {
+                const cur = (isRainyMode && e.rainy) ? { ...e, ...e.rainy } : e;
+                const sM = parseTimeMins(cur.time);
+                const nM = (idx + 1 < currentEvents.length) ? parseTimeMins(currentEvents[idx + 1].time) : (sM + 120);
+                if (!focusEvent && sM !== -1 && nowMins < nM && (cur.map || cur.mapcode)) {
+                    focusEvent = cur;
+                }
+            });
+            if (!focusEvent) {
+                const firstNav = currentEvents.find(e => e.map || e.mapcode);
+                if (firstNav) focusEvent = (isRainyMode && firstNav.rainy) ? { ...firstNav, ...firstNav.rainy } : firstNav;
+            }
 
             const planSwitchHTML = d.planGroup ? `
-                <div class="bg-indigo-50/90 p-1.5 rounded-2xl mb-3 border border-indigo-200 flex gap-1.5 shadow-inner">
-                    <button onclick="switchPlanAB('${d.planGroup}', 'A')" class="flex-1 py-2 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${activePlanKey === 'A' ? 'bg-blue-600 text-white shadow-md scale-[1.01]' : 'text-indigo-700 hover:bg-indigo-100/60'}">
-                        <span>${d.plans.A.label}</span>
-                    </button>
-                    <button onclick="switchPlanAB('${d.planGroup}', 'B')" class="flex-1 py-2 px-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 ${activePlanKey === 'B' ? 'bg-purple-600 text-white shadow-md scale-[1.01]' : 'text-indigo-700 hover:bg-indigo-100/60'}">
-                        <span>${d.plans.B.label}</span>
-                    </button>
+                <div class="bg-cyan-50/90 p-1 rounded-xl mb-3 border border-cyan-200/80 flex gap-1">
+                    <button onclick="switchPlanAB('${d.planGroup}', 'A')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-black transition-all ${activePlanKey === 'A' ? 'bg-cyan-600 text-white shadow-sm' : 'text-cyan-800'}">${d.plans.A.label}</button>
+                    <button onclick="switchPlanAB('${d.planGroup}', 'B')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-black transition-all ${activePlanKey === 'B' ? 'bg-purple-600 text-white shadow-sm' : 'text-cyan-800'}">${d.plans.B.label}</button>
                 </div>
             ` : '';
 
             main.innerHTML = `
-            <!-- 頂部永遠固定：秒算匯率膠囊 (Sticky 不隨畫面捲走) -->
-            <div class="sticky -top-4 z-30 pt-2 pb-2 -mx-1 px-1 bg-gradient-to-b from-slate-50 via-slate-50/95 to-transparent">
-                <div id="home-fx-bar" class="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 rounded-3xl p-3.5 border-2 border-yellow-300 shadow-lg relative overflow-hidden">
-                    <div class="flex justify-between items-center mb-2">
-                        <div class="flex items-center gap-1.5">
-                            <span class="bg-yellow-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full shadow-sm"><i class="fas fa-bolt mr-0.5"></i>秒算匯率</span>
-                            <span class="text-[11px] font-bold text-gray-500">1¥ =</span>
-                            <input type="number" id="homeRateInput" step="0.0001" value="${CURRENT_RATE}" onchange="updateRate(this.value)" class="w-14 bg-white border border-yellow-300 rounded-md px-1 py-0.5 text-center text-xs font-black text-amber-700 focus:outline-yellow-500">
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="fetchExchangeRate()" id="homeFetchRateBtn" class="bg-white border border-yellow-300 text-amber-700 px-2 py-1 rounded-lg text-[10px] font-bold active:scale-90 transition-transform shadow-sm">
-                                <i class="fas fa-sync-alt mr-0.5"></i>更新匯率
-                            </button>
-                            <button onclick="transferHomeFxToExpense()" class="bg-pink-500 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold active:scale-90 transition-transform shadow-sm">
-                                <i class="fas fa-plus mr-0.5"></i>記這筆
-                            </button>
-                        </div>
+            <!-- 頂部永遠固定：單行超瘦身「秒算匯率膠囊」 -->
+            <div class="sticky -top-4 z-30 pt-1.5 pb-2 -mx-1 px-1">
+                <div id="home-fx-bar" class="rounded-2xl p-2.5 border shadow-md flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-cyan-600 font-black text-sm">¥</span>
+                        <input type="number" id="homeJpyInput" value="${homeFxInputVal}" oninput="convertHomeCurrency(this.value)" placeholder="日幣秒算 (1¥=${CURRENT_RATE})" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-6 pr-6 py-1.5 text-sm font-black text-gray-800 focus:outline-cyan-500">
+                        <button onclick="clearHomeFx()" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 text-xs"><i class="fas fa-times-circle"></i></button>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-amber-500 font-black text-base">¥</span>
-                            <input type="number" id="homeJpyInput" value="${homeFxInputVal}" oninput="convertHomeCurrency(this.value)" placeholder="輸入日幣標價..." class="w-full bg-white border-2 border-yellow-200 rounded-2xl pl-7 pr-7 py-2 text-lg font-black text-gray-800 focus:outline-yellow-500 shadow-inner">
-                            <button onclick="clearHomeFx()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 text-xs"><i class="fas fa-times-circle"></i></button>
-                        </div>
-                        <div class="flex flex-col justify-center bg-white border border-green-200 rounded-2xl px-3 py-1.5 min-w-[130px] text-right shadow-sm">
-                            <div class="text-xs font-bold text-gray-400 leading-none mb-0.5">折合台幣 <span class="text-[9px] text-pink-500 font-black" id="homeTaxFreeHint">${curHomeJpy > 0 ? `(免稅$${curHomeTaxFreeTwd.toLocaleString()})` : ''}</span></div>
-                            <div class="text-xl font-black text-green-600 leading-tight font-mono">NT$ <span id="homeTwdOutput">${curHomeTwd.toLocaleString()}</span></div>
-                        </div>
+                    <div class="text-right shrink-0 px-1.5">
+                        <div class="text-[9px] font-bold text-gray-400 leading-none">NT$ <span id="homeTaxFreeHint" class="text-rose-500">${curHomeJpy > 0 ? `(免稅$${curHomeTaxFreeTwd.toLocaleString()})` : ''}</span></div>
+                        <div class="text-base font-black text-teal-700 leading-tight font-mono"><span id="homeTwdOutput">${curHomeTwd.toLocaleString()}</span></div>
                     </div>
+                    <button onclick="fetchExchangeRate()" id="homeFetchRateBtn" class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 flex items-center justify-center text-xs active:scale-90 shrink-0" title="更新匯率"><i class="fas fa-sync-alt"></i></button>
+                    <button onclick="transferHomeFxToExpense()" class="px-2.5 h-8 rounded-xl bg-rose-500 text-white font-black text-[11px] active:scale-90 shrink-0 shadow-sm">+記帳</button>
                 </div>
             </div>
 
-            <div>
-                <!-- 每日行程主卡 -->
-                <div class="glass-card rounded-3xl p-5 mb-4 relative overflow-hidden border-l-4 ${activePlanKey === 'B' ? 'border-purple-500' : 'border-blue-500'} shadow-lg">
-                    ${planSwitchHTML}
-                    <div class="flex justify-between items-start mb-3">
-                        <div class="flex flex-col">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="${activePlanKey === 'B' ? 'bg-purple-600' : 'bg-blue-600'} text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">Day ${currentDayIdx + 1}${activePlanKey ? ` · ${activePlanKey}版` : ''}</span>
-                                <h2 class="text-2xl font-black text-gray-800 tracking-tight">${d.date}</h2>
-                            </div>
-                            <div class="text-sm font-bold text-gray-500">${currentTitle}</div>
-                        </div>
-                        <div class="flex flex-col items-end">
-                             ${d.weather ? `<div class="flex items-center gap-1"><i class="fas ${d.weather.icon} ${weatherColor} text-2xl drop-shadow-sm"></i><span class="text-lg font-black text-gray-700">${d.weather.temp.split(' ')[0]}</span></div><div class="text-[10px] font-bold text-gray-400 mt-1">降雨 ${d.weather.rain}</div>` : ''}
-                        </div>
+            <!-- 視角切換列：Day標題 + [ 📋 時間軸 / 🗺️ 大地圖 ] -->
+            <div class="flex items-center justify-between gap-2 mb-3 px-0.5">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="bg-cyan-600 text-white text-[10px] font-black px-2 py-0.5 rounded-md">Day ${currentDayIdx + 1}${activePlanKey ? `·${activePlanKey}` : ''}</span>
+                        <h2 class="text-lg font-black text-gray-800 truncate">${d.date}</h2>
                     </div>
-                    ${d.weather ? `<div class="bg-blue-50/80 rounded-xl p-3 mb-3 border border-blue-100 flex flex-col gap-2"><div class="flex items-start gap-2"><div class="w-8 h-8 rounded-full bg-white flex items-center justify-center text-blue-500 shadow-sm shrink-0 mt-0.5"><i class="fas fa-tshirt text-sm"></i></div><div><div class="text-[9px] text-gray-400 font-bold uppercase tracking-wide">6月初夏 OOTD 穿搭建議</div><div class="text-sm font-bold text-blue-900 leading-tight">${d.weather.wear}</div></div></div><div class="w-full h-px bg-blue-200/50 dashed my-1"></div><div class="flex justify-between items-center px-1"><div class="flex items-center gap-1.5" title="紫外線"><i class="fas fa-sun text-orange-400 text-xs"></i><span class="text-xs font-bold text-gray-600">UV: ${d.weather.uv}</span></div><div class="w-px h-3 bg-blue-200"></div><div class="flex items-center gap-1.5" title="日落時間"><i class="fas fa-cloud-moon text-purple-400 text-xs"></i><span class="text-xs font-bold text-gray-600">日落 ${tideInfo.sun}</span></div></div>${d.weather.tips ? `<div class="mt-1 text-[10px] text-blue-600 bg-white/60 px-2 py-1.5 rounded-lg flex items-start gap-1"><i class="fas fa-circle-info mt-0.5"></i> <span>${d.weather.tips}</span></div>` : ''}</div>` : ''}
-                    <div id="day-map-container" class="w-full h-40 bg-slate-100 rounded-2xl mb-3 border border-slate-200 shadow-inner z-0 relative overflow-hidden"></div>
-                    <div class="dino-progress-container mb-3 shadow-inner bg-black/20">
-                        <div class="dino-track"></div>
-                        <div id="dino-fill-bar" class="dino-fill" style="width: 0%;"></div>
-                        <div id="dino-marker" class="dino-icon animate-dino" style="left: 0%;">
-                            <i class="fas fa-dragon text-2xl text-white drop-shadow-md"></i>
-                        </div>
-                        <div id="dino-status-text" class="text-[10px] font-bold text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-sm tracking-wider">旅程準備中...</div>
-                    </div>
-                    <div class="text-sm bg-white p-3 rounded-xl border border-slate-100 text-gray-700 flex items-start gap-2 shadow-sm"><i class="fas fa-star text-yellow-400 mt-0.5 text-lg"></i><span class="font-bold pt-0.5">${currentHighlights}</span></div>
+                    <div class="text-[11px] font-bold text-gray-500 truncate">${currentTitle}</div>
                 </div>
-                <div class="space-y-4">
-                 ${currentEvents.map((e, idx) => {
-                        const isRainyItem = isRainyMode && e.rainy;
-                        const current = isRainyItem ? { ...e, ...e.rainy } : e;
-                        
-                        // 判斷是否為「當下正在進行中」的行程
-                        const parseTimeMins = (tStr) => {
-                            if(!tStr || !tStr.includes(':')) return -1;
-                            const [hh, mm] = tStr.split(':').map(Number);
-                            return hh * 60 + mm;
-                        };
-                        const startM = parseTimeMins(current.time);
-                        const nextM = (idx + 1 < currentEvents.length) ? parseTimeMins(currentEvents[idx + 1].time) : (startM + 120);
-                        const isCurrentNow = (startM !== -1 && nowMins >= startM && nowMins < nextM);
-                        const isPast = (startM !== -1 && nowMins >= nextM);
+                <div class="bg-white p-1 rounded-xl border border-slate-200 shadow-sm flex gap-1 shrink-0">
+                    <button onclick="setItineraryView('timeline')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all ${viewMode === 'timeline' ? 'bg-cyan-600 text-white shadow-sm' : 'text-gray-500'}"><i class="fas fa-list-ul mr-1"></i>行程</button>
+                    <button onclick="setItineraryView('map')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black transition-all ${viewMode === 'map' ? 'bg-cyan-600 text-white shadow-sm' : 'text-gray-500'}"><i class="fas fa-map mr-1"></i>大地圖</button>
+                </div>
+            </div>
 
-                        const nowBadge = isCurrentNow ? `<span class="bg-gradient-to-r from-orange-500 to-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full ml-1.5 shadow-sm animate-pulse"><i class="fas fa-fire mr-0.5"></i>進行中</span>` : '';
-                        const badge = isRainyItem ? `<span class="absolute top-2 right-2 bg-blue-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow"><i class="fas fa-umbrella mr-1"></i>雨天備案啟動</span>` : (e.rainy ? `<span onclick="toggleRainMode()" class="cursor-pointer text-[10px] bg-sky-50 text-sky-600 border border-sky-200 px-1.5 py-0.5 rounded ml-1 font-bold" title="點右上角晴天按鈕可切換雨備">☔有雨備</span>` : "");
-                        const mapLink = current.map ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(current.map)}` : null;
-                        const spotData = current.spotId ? spotInfoDB[current.spotId] : null;
-                        const voiceBtn = spotData ? `<button onclick="playSpotGuide('${current.spotId}', this); event.stopPropagation();" class="glass px-2.5 py-1.5 rounded-full text-xs text-pink-600 font-bold border border-pink-100 active:bg-pink-50"><i class="fas fa-headphones"></i></button>` : '';
-                        const editBtn = `<button onclick="openQuickEditEvent(${idx}); event.stopPropagation();" class="glass px-2.5 py-1.5 rounded-full text-xs text-amber-600 font-bold border border-amber-200 active:bg-amber-50" title="快速微調此行程"><i class="fas fa-pen"></i></button>`;
-                        const shareBtn = `<button onclick="shareEvent('${current.title}', '${current.mapcode || ''}', '${(current.note || '').replace(/\n/g, ' ')}')" class="glass px-2.5 py-1.5 rounded-full text-xs text-green-600 font-bold border border-green-100 active:bg-green-50"><i class="fas fa-share-nodes"></i></button>`;
-                        const durationTag = current.duration ? `<span class="text-xs bg-pink-100 text-pink-600 px-2 py-1 rounded-md ml-2 font-bold shadow-sm"><i class="fas fa-clock mr-1"></i>停留 ${current.duration}</span>` : '';
-                        const titleHtml = current.spotId ? `<div onclick="openSpotModal('${current.spotId}')" class="font-bold text-blue-600 text-lg cursor-pointer hover:underline decoration-blue-300 underline-offset-4 decoration-2 flex items-center gap-1">${current.title} <i class="fas fa-circle-info text-xs opacity-50"></i></div>` : `<h3 class="font-bold text-gray-800 text-lg ${current.action ? 'cursor-pointer text-pink-600 underline' : ''}" ${current.action ? `onclick="${current.action}"` : ''}>${current.title}</h3>`;
+            ${planSwitchHTML}
 
-                        const cardHighlightClass = isCurrentNow ? "ring-2 ring-blue-500 bg-gradient-to-br from-blue-50/40 to-white shadow-md" : (isPast ? "opacity-75" : "");
+            ${viewMode === 'map' ? `
+                <!-- 🗺️ 全螢幕今日互動大地圖視角 -->
+                <div class="glass-card rounded-3xl p-3 mb-4 shadow-lg">
+                    <div id="day-map-container" class="w-full h-[58vh] min-h-[380px] bg-slate-100 rounded-2xl border border-slate-200 z-0 relative overflow-hidden"></div>
+                    <div class="mt-2.5 flex items-center justify-between px-1 text-xs font-bold text-gray-500">
+                        <span><i class="fas fa-circle text-green-500 text-[8px] mr-1"></i>起點 <i class="fas fa-circle text-red-500 text-[8px] ml-2 mr-1"></i>終點</span>
+                        <span class="text-cyan-600">點地圖標記可看站名</span>
+                    </div>
+                </div>
+            ` : `
+                <!-- 📋 時間軸視角 -->
+                <!-- 1. 蘋果風 Bento 便當盒總覽 (可一鍵收合) -->
+                <div class="glass-card rounded-2xl p-3.5 mb-3">
+                    <div class="flex justify-between items-center cursor-pointer" onclick="toggleBentoOverview()">
+                        <div class="flex items-center gap-2 text-xs font-black text-gray-700 min-w-0">
+                            <i class="fas fa-star text-amber-400 shrink-0"></i>
+                            <span class="truncate">${currentHighlights}</span>
+                        </div>
+                        <button class="text-[11px] font-bold text-cyan-600 shrink-0 ml-2 bg-cyan-50 px-2 py-0.5 rounded-lg">
+                            ${bentoClosed ? '展開總覽 ▾' : '收合 ▴'}
+                        </button>
+                    </div>
 
-                        return `<div class="relative group event-card-container"><div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex gap-4 relative z-10 overflow-hidden transition-all active:scale-[0.98] ${isRainyItem ? "border-l-4 border-blue-500 bg-blue-50/60" : ""} ${cardHighlightClass}">${isRainyItem ? badge : ''}<div class="flex flex-col items-center gap-2 mt-1 min-w-[3.5rem]"><div class="w-14 h-14 rounded-2xl ${isCurrentNow ? 'bg-blue-600 text-white pulse-dot' : 'bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-600'} flex items-center justify-center text-xl shadow-inner border border-white z-10 relative"><i class="fas ${current.icon}"></i></div></div><div class="flex-1 py-1 min-w-0"><div class="flex justify-between items-start mb-1"><div class="flex items-center flex-wrap"><h3 class="font-bold text-gray-800 text-lg mr-1">${current.time}</h3>${nowBadge}${!isRainyItem ? badge : ''}</div><div class="flex gap-1 shrink-0">${editBtn}${voiceBtn}${shareBtn}${mapLink ? `<a href="${mapLink}" target="_blank" class="glass px-3 py-1.5 rounded-full text-xs text-blue-600 font-bold border border-blue-100 active:bg-blue-50"><i class="fas fa-location-arrow mr-1"></i> GO</a>` : ''}</div></div><div class="flex items-center flex-wrap mb-2 gap-y-1">${titleHtml}${durationTag}</div>${current.note ? `<p class="text-xs text-gray-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed whitespace-pre-line"><i class="fas fa-info-circle mr-1 text-blue-400"></i>${current.note}</p>` : ''}${current.mapcode ? `<div onclick="copyMapCode('${current.mapcode}')" class="mt-2 text-[10px] inline-block bg-yellow-50 text-yellow-700 px-2 py-1 rounded border border-yellow-200 cursor-pointer active:bg-yellow-100 font-mono font-bold"><i class="fas fa-hashtag mr-1"></i>MapCode: ${current.mapcode}</div>` : ''}</div></div>${current.travel ? `<div class="timeline-connector"><div class="travel-pill">${current.travel}</div></div>` : '<div class="timeline-connector" style="border:none"></div>'}</div>`;
+                    ${!bentoClosed ? `
+                    <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-slate-100">
+                        <!-- 左格：穿搭與提醒 -->
+                        <div class="bg-sky-50/70 rounded-xl p-2.5 border border-sky-100 flex flex-col justify-between">
+                            <div class="text-[10px] font-black text-sky-700 mb-1"><i class="fas fa-tshirt mr-1"></i>6月穿搭 OOTD</div>
+                            <div class="text-xs font-bold text-slate-700 leading-snug">${d.weather ? d.weather.wear : '輕便夏裝'}</div>
+                        </div>
+                        <!-- 右格：天氣/日落/進度 -->
+                        <div class="bg-amber-50/70 rounded-xl p-2.5 border border-amber-100 flex flex-col justify-between">
+                            <div class="flex justify-between items-center text-[11px] font-black text-amber-800">
+                                <span><i class="fas fa-sun text-orange-400 mr-1"></i>${d.weather ? d.weather.temp.split(' ')[0] : '28°C'}</span>
+                                <span>☔ ${d.weather ? d.weather.rain : '20%'}</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 mt-1.5">
+                                <span>UV: ${d.weather ? d.weather.uv : '高'}</span>
+                                <span>🌇 日落 ${tideInfo.sun}</span>
+                            </div>
+                        </div>
+                        <!-- 底部全寬：小恐龍進度條 + 貼心提示 -->
+                        <div class="col-span-2">
+                            <div class="dino-progress-container shadow-inner bg-slate-800/80 mb-2">
+                                <div class="dino-track"></div>
+                                <div id="dino-fill-bar" class="dino-fill" style="width: 0%;"></div>
+                                <div id="dino-marker" class="dino-icon animate-dino" style="left: 0%;"><i class="fas fa-dragon text-xl text-white drop-shadow"></i></div>
+                                <div id="dino-status-text" class="text-[10px] font-bold text-white absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">旅程準備中...</div>
+                            </div>
+                            ${d.weather && d.weather.tips ? `<div class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100 leading-snug">${d.weather.tips}</div>` : ''}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+
+                <!-- 2. 「🔥 下一站快衝」焦點橫幅 -->
+                ${focusEvent ? `
+                <div class="bg-gradient-to-r from-cyan-600 to-teal-600 text-white rounded-2xl p-3.5 mb-4 shadow-md flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[10px] font-black text-cyan-100 uppercase tracking-wider mb-0.5"><i class="fas fa-location-dot mr-1"></i>焦點導航 · ${focusEvent.time}</div>
+                        <div class="font-black text-sm truncate">${focusEvent.title}</div>
+                        ${focusEvent.mapcode ? `<div onclick="copyMapCode('${focusEvent.mapcode}')" class="text-[10px] font-mono text-yellow-200 mt-0.5 cursor-pointer inline-block"><i class="fas fa-copy mr-1"></i>MapCode: ${focusEvent.mapcode}</div>` : ''}
+                    </div>
+                    ${focusEvent.map ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(focusEvent.map)}" target="_blank" class="bg-white text-cyan-700 px-3.5 py-2 rounded-xl text-xs font-black shadow active:scale-95 shrink-0"><i class="fas fa-location-arrow mr-1"></i>GO</a>` : ''}
+                </div>
+                ` : ''}
+
+                <!-- 3. 精簡左時間軸行程列表 -->
+                <div class="space-y-2.5">
+                ${currentEvents.map((e, idx) => {
+                    const isRainyItem = isRainyMode && e.rainy;
+                    const current = isRainyItem ? { ...e, ...e.rainy } : e;
+                    const startM = parseTimeMins(current.time);
+                    const nextM = (idx + 1 < currentEvents.length) ? parseTimeMins(currentEvents[idx + 1].time) : (startM + 120);
+                    const isCurrentNow = (startM !== -1 && nowMins >= startM && nowMins < nextM);
+                    const isPast = (startM !== -1 && nowMins >= nextM);
+
+                    const mapLink = current.map ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(current.map)}` : null;
+                    const spotData = current.spotId ? spotInfoDB[current.spotId] : null;
+                    const titleHtml = current.spotId
+                        ? `<div onclick="openSpotModal('${current.spotId}')" class="font-black text-cyan-700 text-[15px] leading-snug cursor-pointer hover:underline">${current.title} <i class="fas fa-circle-info text-[11px] opacity-50"></i></div>`
+                        : `<div class="font-black text-gray-800 text-[15px] leading-snug ${current.action ? 'cursor-pointer text-rose-600 underline' : ''}" ${current.action ? `onclick="${current.action}"` : ''}>${current.title}</div>`;
+
+                    return `
+                    <div class="flex gap-2.5 items-stretch ${isPast ? 'opacity-65' : ''}">
+                        <!-- 左欄：時間與連接線 -->
+                        <div class="w-12 shrink-0 flex flex-col items-center pt-1">
+                            <span class="text-xs font-black font-mono ${isCurrentNow ? 'text-rose-500' : 'text-slate-700'}">${current.time}</span>
+                            <div class="w-2.5 h-2.5 rounded-full mt-1.5 ${isCurrentNow ? 'bg-rose-500 ring-4 ring-rose-100' : 'bg-cyan-500/70'}"></div>
+                            ${idx < currentEvents.length - 1 ? `<div class="w-0.5 flex-1 bg-slate-200 my-1"></div>` : ''}
+                        </div>
+
+                        <!-- 右欄：精簡行程卡片 -->
+                        <div class="flex-1 min-w-0 bg-white rounded-2xl p-3 shadow-sm border ${isCurrentNow ? 'border-rose-400 ring-1 ring-rose-200' : (isRainyItem ? 'border-blue-400 bg-blue-50/40' : 'border-slate-100')}">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center flex-wrap gap-1 mb-1">
+                                        ${isCurrentNow ? `<span class="bg-rose-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-md animate-pulse">進行中</span>` : ''}
+                                        ${isRainyItem ? `<span class="bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">☔雨備</span>` : (e.rainy ? `<span onclick="toggleRainMode()" class="cursor-pointer bg-sky-50 text-sky-600 border border-sky-200 text-[9px] font-bold px-1.5 py-0.5 rounded-md">☔有雨備</span>` : '')}
+                                        ${current.duration ? `<span class="bg-slate-100 text-slate-500 text-[9px] font-bold px-1.5 py-0.5 rounded-md">${current.duration}</span>` : ''}
+                                        ${current.travel ? `<span class="bg-amber-50 text-amber-700 text-[9px] font-bold px-1.5 py-0.5 rounded-md">${current.travel}</span>` : ''}
+                                    </div>
+                                    ${titleHtml}
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openQuickEditEvent(${idx}); event.stopPropagation();" class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-[11px] active:scale-90"><i class="fas fa-pen"></i></button>
+                                    ${spotData ? `<button onclick="playSpotGuide('${current.spotId}', this); event.stopPropagation();" class="w-7 h-7 rounded-lg bg-pink-50 text-pink-500 flex items-center justify-center text-[11px] active:scale-90"><i class="fas fa-headphones"></i></button>` : ''}
+                                    ${mapLink ? `<a href="${mapLink}" target="_blank" class="px-2.5 h-7 rounded-lg bg-cyan-600 text-white flex items-center justify-center text-[11px] font-black active:scale-90">GO</a>` : ''}
+                                </div>
+                            </div>
+
+                            ${current.note ? `<p class="text-[11px] text-slate-600 bg-slate-50/80 px-2.5 py-1.5 rounded-xl mt-2 leading-relaxed whitespace-pre-line">${current.note}</p>` : ''}
+                            ${current.mapcode ? `<div onclick="copyMapCode('${current.mapcode}')" class="mt-1.5 inline-block text-[10px] font-mono font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-md border border-amber-200/70 cursor-pointer"><i class="fas fa-hashtag mr-0.5"></i>${current.mapcode}</div>` : ''}
+                        </div>
+                    </div>`;
                 }).join('')}
                 </div>
-                <div class="mt-4 bg-yellow-50 p-4 rounded-2xl border border-yellow-200 relative mb-6">
-                    <label class="text-[10px] font-bold text-yellow-600 uppercase mb-1 block"><i class="fas fa-pen-nib mr-1"></i> 今日隨筆 (One-Line Diary)</label>
-                    <textarea id="diary-textarea" class="w-full bg-transparent border-none text-sm text-gray-700 focus:ring-0 p-0 resize-none h-16 leading-relaxed focus:outline-none" placeholder="今天奎奎玩得開心嗎？寫下有趣的回憶吧！(自動儲存)" oninput="localStorage.setItem('${diaryKey}', this.value)">${savedDiary}</textarea>
-                    <div class="text-right mt-1"><button onclick="toggleVoiceMemo()" class="text-xs bg-yellow-200 text-yellow-800 px-2 py-1 rounded-full"><i class="fas fa-microphone mr-1"></i>語音輸入</button></div>
+
+                <!-- 4. 今日隨筆 -->
+                <div class="mt-4 bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/70 mb-6">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-black text-amber-700 uppercase"><i class="fas fa-pen-nib mr-1"></i>今日隨筆</label>
+                        <button onclick="toggleVoiceMemo()" class="text-[10px] bg-amber-200/80 text-amber-900 font-bold px-2 py-0.5 rounded-full"><i class="fas fa-microphone mr-1"></i>語音</button>
+                    </div>
+                    <textarea id="diary-textarea" class="w-full bg-transparent border-none text-xs text-gray-700 p-0 resize-none h-14 leading-relaxed focus:outline-none" placeholder="今天奎奎玩得開心嗎？寫下回憶吧 (自動儲存)" oninput="localStorage.setItem('${diaryKey}', this.value)">${savedDiary}</textarea>
                 </div>
-                <div class="h-12"></div>
-            </div>`;
-            setTimeout(initDayMap, 100);
+            `}
+            <div class="h-16"></div>`;
+
+            if (viewMode === 'map') {
+                setTimeout(initDayMap, 80);
+            }
 
         // 2. 清單 (Checklist - 升級圖片許願池 & 店員詢問卡 & 打勾連動記帳)
         } else if (activeTab === 'checklist') {
@@ -4434,6 +4516,21 @@ function initChecklistSync() {
             }
         }
     })();
+</script>
+<script>
+    // v22.0 行程視角切換與 Bento 便當盒收合控制
+    let itineraryViewMode = 'timeline';
+    let isBentoCollapsed = false;
+
+    window.setItineraryView = (mode) => {
+        itineraryViewMode = mode;
+        renderContent();
+    };
+
+    window.toggleBentoOverview = () => {
+        isBentoCollapsed = !isBentoCollapsed;
+        renderContent();
+    };
 </script>
 </body>
 </html>
