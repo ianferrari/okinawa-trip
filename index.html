@@ -4125,9 +4125,34 @@ function initChecklistSync() {
             </div>`;
     }
 
-    // 遊戲 3：⚡ 光之巨人「打怪獸」 (30秒限時反應)
-    let whackScore = 0, whackTimeLeft = 30, whackActiveHole = -1;
+    // 遊戲 3：⚡ 光之巨人「打怪獸」 (4歲友善慢速版 + iPad 直立不超框)
+    let whackScore = 0, whackTimeLeft = 30, whackActiveHole = -1, whackSpeedMs = 1600;
     const MONSTERS = ['👾', '🐙', '🦖', '👻'];
+
+    window.setWhackSpeed = (ms) => {
+        whackSpeedMs = ms;
+        const slowBtn = document.getElementById('whack-spd-slow');
+        const fastBtn = document.getElementById('whack-spd-fast');
+        if (slowBtn && fastBtn) {
+            slowBtn.className = ms === 1600 ? "px-2.5 py-1 rounded-lg text-[11px] font-black bg-yellow-400 text-amber-950 shadow-sm" : "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white/80";
+            fastBtn.className = ms === 1000 ? "px-2.5 py-1 rounded-lg text-[11px] font-black bg-yellow-400 text-amber-950 shadow-sm" : "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white/80";
+        }
+        // 如果正在遊戲中切換速度，立刻套用新節奏
+        if (whackPopTimer) {
+            clearInterval(whackPopTimer);
+            whackPopTimer = setInterval(spawnWhackMonster, whackSpeedMs);
+        }
+    };
+
+    function spawnWhackMonster() {
+        if (whackActiveHole !== -1) {
+            const oldEl = document.getElementById(`whack-hole-${whackActiveHole}`);
+            if (oldEl) oldEl.innerText = '';
+        }
+        whackActiveHole = Math.floor(Math.random() * 9);
+        const el = document.getElementById(`whack-hole-${whackActiveHole}`);
+        if (el) el.innerText = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+    }
 
     window.startWhackGame = () => {
         if (whackTimer) clearInterval(whackTimer);
@@ -4137,15 +4162,8 @@ function initChecklistSync() {
         document.getElementById('whack-time').innerText = '30s';
         document.getElementById('whack-start-btn').classList.add('hidden');
 
-        whackPopTimer = setInterval(() => {
-            if (whackActiveHole !== -1) {
-                const oldEl = document.getElementById(`whack-hole-${whackActiveHole}`);
-                if (oldEl) oldEl.innerText = '';
-            }
-            whackActiveHole = Math.floor(Math.random() * 9);
-            const el = document.getElementById(`whack-hole-${whackActiveHole}`);
-            if (el) el.innerText = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
-        }, 850);
+        spawnWhackMonster(); // 按下開始立刻先出一隻
+        whackPopTimer = setInterval(spawnWhackMonster, whackSpeedMs);
 
         whackTimer = setInterval(() => {
             whackTimeLeft--;
@@ -4153,13 +4171,14 @@ function initChecklistSync() {
             if (tEl) tEl.innerText = `${whackTimeLeft}s`;
             if (whackTimeLeft <= 0) {
                 clearInterval(whackTimer); clearInterval(whackPopTimer);
+                whackTimer = null; whackPopTimer = null;
                 if (whackActiveHole !== -1) {
                     const oldEl = document.getElementById(`whack-hole-${whackActiveHole}`);
                     if (oldEl) oldEl.innerText = '';
                 }
                 whackActiveHole = -1;
                 if (typeof playSound === 'function') playSound('clapping');
-                const stars = whackScore >= 15 ? '⭐⭐⭐' : (whackScore >= 8 ? '⭐⭐' : '⭐');
+                const stars = whackScore >= 12 ? '⭐⭐⭐' : (whackScore >= 6 ? '⭐⭐' : '⭐');
                 showToast(`🎉 時間到！奎奎打倒 ${whackScore} 隻怪獸！獲得 ${stars}`);
                 const btn = document.getElementById('whack-start-btn');
                 if (btn) { btn.innerText = `再玩一次！(上次 ${whackScore} 分 ${stars})`; btn.classList.remove('hidden'); }
@@ -4184,20 +4203,25 @@ function initChecklistSync() {
         const stageEl = document.getElementById('minigame-stage');
         if (!stageEl) return;
         stageEl.innerHTML = `
-            <div class="bg-gradient-to-br from-rose-500 to-indigo-600 rounded-3xl p-5 text-white shadow-xl">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-black text-lg">⚡ 光之巨人打怪獸</h3>
-                    <div class="flex gap-2 text-xs font-black">
-                        <span class="bg-black/25 px-3 py-1 rounded-full">得分 <span id="whack-score" class="text-yellow-300">0</span></span>
-                        <span class="bg-black/25 px-3 py-1 rounded-full">⏱️ <span id="whack-time">30s</span></span>
+            <div class="bg-gradient-to-br from-rose-500 to-indigo-600 rounded-3xl p-4 text-white shadow-xl">
+                <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+                    <h3 class="font-black text-base">⚡ 光之巨人打怪獸</h3>
+                    <div class="flex gap-1.5">
+                        <button id="whack-spd-slow" onclick="setWhackSpeed(1600)" class="px-2.5 py-1 rounded-lg text-[11px] font-black ${whackSpeedMs===1600 ? 'bg-yellow-400 text-amber-950 shadow-sm' : 'bg-white/15 text-white/80'}">🐢 慢慢打</button>
+                        <button id="whack-spd-fast" onclick="setWhackSpeed(1000)" class="px-2.5 py-1 rounded-lg text-[11px] font-black ${whackSpeedMs===1000 ? 'bg-yellow-400 text-amber-950 shadow-sm' : 'bg-white/15 text-white/80'}">🚀 挑戰快</button>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-3 mb-4">
+                <div class="flex justify-center gap-3 text-xs font-black mb-3">
+                    <span class="bg-black/25 px-3 py-1 rounded-full">得分 <span id="whack-score" class="text-yellow-300">0</span></span>
+                    <span class="bg-black/25 px-3 py-1 rounded-full">⏱️ <span id="whack-time">30s</span></span>
+                </div>
+                <!-- 鎖定 max-w-[320px] 確保 iPad mini 直立也能一頁完整顯示 -->
+                <div class="grid grid-cols-3 gap-2.5 max-w-[320px] mx-auto mb-4">
                     ${[0,1,2,3,4,5,6,7,8].map(i => `
-                        <button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-5xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
+                        <button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-4xl sm:text-5xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
                     `).join('')}
                 </div>
-                <button id="whack-start-btn" onclick="startWhackGame()" class="w-full py-3.5 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
+                <button id="whack-start-btn" onclick="startWhackGame()" class="w-full max-w-[320px] mx-auto block py-3 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
             </div>`;
     }
 
