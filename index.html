@@ -4215,15 +4215,16 @@ function initChecklistSync() {
                     <span class="bg-black/25 px-3 py-1 rounded-full">得分 <span id="whack-score" class="text-yellow-300">0</span></span>
                     <span class="bg-black/25 px-3 py-1 rounded-full">⏱️ <span id="whack-time">30s</span></span>
                 </div>
-                <!-- 鎖定 max-w-[320px] 確保 iPad mini 直立也能一頁完整顯示 -->
-                <div class="grid grid-cols-3 gap-3 max-w-[460px] mx-auto mb-4">
+                <!-- 九宮格：改用原生 style 鎖定 480px -->
+				<div style="max-width: 480px;" class="grid grid-cols-3 gap-3 mx-auto mb-4">
 					${[0,1,2,3,4,5,6,7,8].map(i => `
 					<button id="whack-hole-${i}" onclick="hitMonster(${i})" class="aspect-square bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-2xl text-5xl sm:text-6xl flex items-center justify-center active:scale-90 transition-transform select-none shadow-inner"></button>
 					`).join('')}
 				</div>
-                <button id="whack-start-btn" onclick="startWhackGame()" class="w-full max-w-[320px] mx-auto block py-3 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
-            </div>`;
-    }
+
+				<!-- 開始按鈕：同步改為 480px -->
+				<button id="whack-start-btn" onclick="startWhackGame()" style="max-width: 480px;" class="w-full mx-auto block py-3 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
+				}
 
     // 遊戲 4：🦕 恐龍貼紙畫板 (支援 iPad 觸控繪圖 + 一鍵蓋貼紙印章)
     let drawColor = '#ef4444', drawMode = 'brush', currentStamp = '🦖', isDrawingNow = false;
