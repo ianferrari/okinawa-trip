@@ -215,37 +215,40 @@
     </div>
 
     <div class="z-10 pt-safe-top px-4 pb-1.5 flex-shrink-0">
-        <!-- v22.0 極簡單行頂部列 -->
-        <div class="flex justify-between items-center pt-3 mb-2 text-white gap-2">
-            <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 mb-0.5">
-                    <span class="bg-cyan-600/90 px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider uppercase shadow whitespace-nowrap border border-white/20">2027 沖繩二刷</span>
-                    <div id="countdown" class="text-[10px] font-mono font-bold opacity-90 bg-black/35 px-2 py-0.5 rounded-md backdrop-blur-sm border border-white/10 whitespace-nowrap truncate">計算中...</div>
+        <!-- v22.1 兩層防重疊極簡頂部列 -->
+        <div class="pt-3 mb-2 text-white space-y-1.5">
+            <!-- 第一層：標籤 + 倒數計時 (左) ｜ 語音鈕 (右)，絕不重疊 -->
+            <div class="flex justify-between items-center gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="bg-cyan-600 px-2 py-0.5 rounded-md text-[10px] font-black tracking-wider shadow whitespace-nowrap">2027 沖繩二刷</span>
+                    <div id="countdown" class="text-[11px] font-mono font-bold text-white bg-slate-900/75 px-2.5 py-0.5 rounded-md border border-white/15 whitespace-nowrap">計算中...</div>
                 </div>
-                <div class="flex items-baseline gap-2">
-                    <h1 onclick="triggerAdmin()" class="text-xl sm:text-2xl font-black tracking-tight drop-shadow-md cursor-pointer select-none whitespace-nowrap">奎奎沖繩遊 🦕</h1>
-                    <p id="date-info" class="text-[11px] opacity-85 font-bold text-cyan-100 truncate">6/05 - 6/11</p>
-                </div>
-            </div>
-            
-            <!-- 右側精簡工具膠囊 -->
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="toggleRainMode()" id="rain-btn" class="glass-dark px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-all border border-white/20">
-                    <i id="rain-icon" class="fas fa-sun text-sm text-yellow-400"></i>
-                    <span id="rain-text" class="text-[10px] font-bold">晴天</span>
+                <button onclick="toggleVoiceMemo()" class="bg-slate-900/75 w-7 h-7 rounded-full flex items-center justify-center active:bg-pink-500 transition-colors border border-white/20 shrink-0" title="語音日記">
+                    <i class="fas fa-microphone text-[11px] text-white"></i>
                 </button>
+            </div>
 
-                <div class="glass-dark px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-transform cursor-pointer border border-white/20" onclick="initWeather()">
-                    <i id="weather-icon" class="fas fa-spinner fa-spin text-sm text-blue-300"></i>
-                    <div class="leading-none text-left">
-                        <div id="weather-temp" class="text-xs font-black">...</div>
-                        <div id="weather-loc" class="text-[8px] opacity-75">重整</div>
+            <!-- 第二層：大標題 (左) ｜ 晴天與溫度膠囊 (右) -->
+            <div class="flex justify-between items-center gap-2">
+                <div class="min-w-0">
+                    <h1 onclick="triggerAdmin()" class="text-2xl font-black tracking-tight text-white leading-none cursor-pointer select-none whitespace-nowrap" style="text-shadow: 0 2px 6px rgba(0,0,0,0.45);">奎奎沖繩遊 🦕</h1>
+                    <p id="date-info" class="text-[11px] font-bold text-cyan-100 mt-1 whitespace-nowrap" style="text-shadow: 0 1px 4px rgba(0,0,0,0.5);">6/05 (六) - 6/11 (五)</p>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="toggleRainMode()" id="rain-btn" class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-all border border-white/20">
+                        <i id="rain-icon" class="fas fa-sun text-sm text-yellow-400"></i>
+                        <span id="rain-text" class="text-[11px] font-bold text-white">晴天</span>
+                    </button>
+
+                    <div class="bg-slate-900/75 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow active:scale-95 transition-transform cursor-pointer border border-white/20" onclick="initWeather()">
+                        <i id="weather-icon" class="fas fa-spinner fa-spin text-sm text-blue-300"></i>
+                        <div class="leading-none text-left">
+                            <div id="weather-temp" class="text-xs font-black text-white">...</div>
+                            <div id="weather-loc" class="text-[9px] text-slate-300 mt-0.5">重整</div>
+                        </div>
                     </div>
                 </div>
-
-                <button onclick="toggleVoiceMemo()" class="glass-dark w-8 h-8 rounded-xl flex items-center justify-center active:bg-pink-500 transition-colors border border-white/20" title="語音日記">
-                     <i class="fas fa-microphone text-xs text-white"></i>
-                </button>
             </div>
         </div>
 
@@ -282,7 +285,7 @@
     </button>
 
     <!-- 全站懸浮「➕ 快速記帳球」 -->
-    <button onclick="openQuickExpense()" class="fixed bottom-[100px] right-4 w-14 h-14 bg-pink-500 rounded-full text-white shadow-2xl flex items-center justify-center z-40 active:scale-90 transition-transform border-4 border-white/20 backdrop-blur group">
+    <button onclick="openQuickExpense()" class="fixed bottom-[115px] right-4 w-14 h-14 bg-pink-500 rounded-full text-white shadow-2xl flex items-center justify-center z-40 active:scale-90 transition-transform border-4 border-white/20 backdrop-blur group">
         <i class="fas fa-plus text-2xl group-active:rotate-90 transition-transform"></i>
     </button>
 
