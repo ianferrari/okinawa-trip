@@ -207,7 +207,6 @@
             .event-card-container { break-inside: avoid; page-break-inside: avoid; padding-bottom: 10px; border-bottom: 1px dashed #ddd; margin-bottom: 10px; }
         }
     </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>	
 </head>
 <body class="h-screen flex flex-col text-gray-800 overflow-hidden relative">
     <div id="bg-layer" class="absolute inset-0 z-0 bg-cover bg-center transition-all duration-700 transform scale-105" 
@@ -3990,401 +3989,128 @@ function initChecklistSync() {
     };
 
     // =========================================================================
-    // 遊戲 1：🦈 奎奎的 3D 擬真水族館 (Three.js WebGL 真 3D 引擎版)
+    // 遊戲 1：🦈 奎奎的沖繩古生物水族館 (擬真動態魚缸 + 大白鯊/魚龍/滄龍)
     // =========================================================================
     window.aquaAnimId = null;
-    let aqua3D = { renderer: null, scene: null, camera: null, fishes: [], plants: [], pellets: [], bubbles: [], camMode: 'front', rotY: 0, targetRotY: 0 };
-
     const AQUA_SPECIES = {
-        tetra:   { name: "日光燈魚", price: 0,   scale: 0.55, speed: 0.032, desc: "經典紅藍螢光群游魚" },
-        angel:   { name: "神仙魚",   price: 0,   scale: 0.95, speed: 0.018, desc: "優雅銀白條紋長鰭" },
-        clown:   { name: "小丑魚",   price: 60,  scale: 0.65, speed: 0.025, desc: "沖繩珊瑚礁人氣王" },
-        shark:   { name: "大白鯊",   price: 280, scale: 1.55, speed: 0.038, desc: "3D 霸氣海洋掠食者！" },
-        ichthyo: { name: "遠古魚龍", price: 360, scale: 1.60, speed: 0.042, desc: "侏羅紀尖嘴海怪" },
-        mosa:    { name: "滄龍",     price: 500, scale: 1.95, speed: 0.035, desc: "終極史前深海王者！" }
+        clown:    { name: "小丑魚",   price: 0,   size: 16, speed: 1.3, desc: "沖繩珊瑚礁人氣王" },
+        goldfish: { name: "紅金魚",   price: 0,   size: 18, speed: 1.1, desc: "圓滾滾超可愛" },
+        tang:     { name: "藍倒吊",   price: 60,  size: 18, speed: 1.5, desc: "亮藍色熱帶魚" },
+        turtle:   { name: "綠蠵龜",   price: 120, size: 24, speed: 0.9, desc: "悠閒划水小海龜" },
+        whale:    { name: "鯨鯊",     price: 250, size: 36, speed: 0.8, desc: "美麗海水族館巨無霸" },
+        shark:    { name: "大白鯊",   price: 320, size: 32, speed: 1.8, desc: "海洋霸主超帥氣！" },
+        ichthyo:  { name: "遠古魚龍", price: 400, size: 34, speed: 1.9, desc: "侏羅紀尖嘴海怪" },
+        mosa:     { name: "滄龍",     price: 550, size: 40, speed: 1.6, desc: "終極史前海洋王者！" }
     };
+    const AQUA_DECORS = {
+        driftwood: { name: "沉木造景", price: 0,   icon: "🪵" },
+        castle:    { name: "海底城堡", price: 100, icon: "🏰" },
+        coral:     { name: "彩色珊瑚", price: 150, icon: "🪸" },
+        fossil:    { name: "恐龍化石", price: 220, icon: "🦴" }
+    };
+
+    let aquaPellets = [], aquaBubbles = [], aquaHearts = [], aquaRipples = [], aquaFishObjs = [];
 
     function getAquaData() {
-        return JSON.parse(localStorage.getItem('kuku_aqua_3d_2027')) || {
-            coins: 250, lightOn: true, startTime: Date.now(),
-            fish: ['tetra', 'tetra', 'tetra', 'angel', 'angel', 'clown']
+        return JSON.parse(localStorage.getItem('kuku_aqua_2027')) || {
+            coins: 200, clarity: 100, lightOn: true, startTime: Date.now(),
+            fish: ['clown', 'goldfish', 'clown'],
+            decors: ['driftwood']
         };
     }
-    function saveAquaData(d) { localStorage.setItem('kuku_aqua_3d_2027', JSON.stringify(d)); }
+    function saveAquaData(d) { localStorage.setItem('kuku_aqua_2027', JSON.stringify(d)); }
 
-    // 打造 3D 立體魚模型
-    function build3DFishMesh(type) {
-        const group = new THREE.Group();
-        const sp = AQUA_SPECIES[type] || AQUA_SPECIES.tetra;
-        let tailPivot = new THREE.Group();
-
-        if (type === 'angel') {
-            // 神仙魚：扁平菱形銀白身體 + 黑色直條紋 + 上下長鰭
-            const bodyGeo = new THREE.SphereGeometry(0.6, 16, 12);
-            bodyGeo.scale(1.0, 1.35, 0.18);
-            const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.3 });
-            const body = new THREE.Mesh(bodyGeo, bodyMat);
-            group.add(body);
-
-            // 黑色直條紋
-            [-0.22, 0.05, 0.28].forEach(bx => {
-                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.35, 0.24), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-                stripe.position.x = bx;
-                group.add(stripe);
-            });
-            // 上下飄逸長鰭
-            const finMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
-            const topFin = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 4), finMat);
-            topFin.position.set(-0.15, 0.95, 0); topFin.rotation.z = 0.35; topFin.scale.z = 0.1;
-            const botFin = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 4), finMat);
-            botFin.position.set(-0.15, -0.95, 0); botFin.rotation.z = Math.PI - 0.35; botFin.scale.z = 0.1;
-            group.add(topFin, botFin);
-
-            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.65, 4), finMat);
-            tail.rotation.z = -Math.PI / 2; tail.scale.z = 0.1; tail.position.x = -0.3;
-            tailPivot.position.x = -0.55; tailPivot.add(tail); group.add(tailPivot);
-        } else if (type === 'tetra') {
-            // 日光燈魚：流線體 + 發光藍綠條紋 + 鮮紅下半尾
-            const bodyGeo = new THREE.SphereGeometry(0.5, 14, 10);
-            bodyGeo.scale(1.6, 0.55, 0.35);
-            const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.4 }));
-            group.add(body);
-
-            const neon = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.38), new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.8 }));
-            neon.position.set(0.05, 0.06, 0);
-            const red = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 0.36), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 0.5 }));
-            red.position.set(-0.22, -0.06, 0);
-            group.add(neon, red);
-
-            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.5, 4), new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.7 }));
-            tail.rotation.z = -Math.PI / 2; tail.scale.z = 0.12; tail.position.x = -0.22;
-            tailPivot.position.x = -0.75; tailPivot.add(tail); group.add(tailPivot);
-        } else if (type === 'shark' || type === 'ichthyo' || type === 'mosa') {
-            // 大白鯊 / 遠古魚龍 / 滄龍
-            const mainCol = type === 'shark' ? 0x64748b : (type === 'ichthyo' ? 0x0f766e : 0x3f6212);
-            const bellyCol = type === 'shark' ? 0xf8fafc : (type === 'ichthyo' ? 0x99f6e4 : 0xa3e635);
-            const bodyGeo = new THREE.SphereGeometry(0.55, 16, 12);
-            bodyGeo.scale(type === 'mosa' ? 2.4 : 2.0, 0.62, 0.55);
-            const bodyMat = new THREE.MeshStandardMaterial({ color: mainCol, roughness: 0.35, metalness: 0.15 });
-            group.add(new THREE.Mesh(bodyGeo, bodyMat));
-
-            // 淺色肚皮
-            const belly = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), new THREE.MeshStandardMaterial({ color: bellyCol, roughness: 0.5 }));
-            belly.scale.set(type === 'mosa' ? 2.0 : 1.7, 0.4, 0.45);
-            belly.position.y = -0.14;
-            group.add(belly);
-
-            // 魚龍尖嘴 / 滄龍巨顎
-            if (type === 'ichthyo' || type === 'mosa') {
-                const snout = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 8), bodyMat);
-                snout.rotation.z = -Math.PI / 2;
-                snout.position.x = type === 'mosa' ? 1.45 : 1.25;
-                group.add(snout);
-            }
-            // 背鰭 (鯊魚與魚龍)
-            if (type !== 'mosa') {
-                const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.75, 4), bodyMat);
-                dorsal.position.set(0.05, 0.52, 0); dorsal.rotation.z = 0.3; dorsal.scale.z = 0.2;
-                group.add(dorsal);
-            }
-            // 兩側胸鰭/划水鰭
-            [-1, 1].forEach(side => {
-                const fin = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.7), bodyMat);
-                fin.position.set(0.25, -0.15, side * 0.42);
-                fin.rotation.y = side * -0.4; fin.rotation.x = side * 0.25;
-                group.add(fin);
-            });
-            // 強力尾鰭
-            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.9, 4), bodyMat);
-            tail.rotation.z = -Math.PI / 2; tail.scale.z = 0.15; tail.position.x = -0.4;
-            tailPivot.position.x = type === 'mosa' ? -1.25 : -1.0;
-            tailPivot.add(tail); group.add(tailPivot);
-        } else {
-            // 小丑魚
-            const bodyGeo = new THREE.SphereGeometry(0.5, 14, 10);
-            bodyGeo.scale(1.4, 0.8, 0.45);
-            group.add(new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.3 })));
-            [-0.1, 0.25].forEach(bx => {
-                const st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.82, 0.48), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-                st.position.x = bx; group.add(st);
-            });
-            const tail = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.5, 4), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-            tail.rotation.z = -Math.PI / 2; tail.scale.z = 0.15; tail.position.x = -0.2;
-            tailPivot.position.x = -0.65; tailPivot.add(tail); group.add(tailPivot);
-        }
-
-        // 雙側立體眼睛
-        const eyeX = (type === 'mosa') ? 1.05 : (type === 'shark' || type === 'ichthyo' ? 0.85 : 0.42);
-        const eyeZ = (type === 'angel') ? 0.11 : 0.22;
-        [-1, 1].forEach(side => {
-            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-            eye.position.set(eyeX, 0.08, side * eyeZ);
-            group.add(eye);
-        });
-
-        group.scale.setScalar(sp.scale);
-        return {
-            type, mesh: group, tailPivot, speed: sp.speed,
-            target: new THREE.Vector3((Math.random() - 0.5) * 8, (Math.random() - 0.3) * 3.5, (Math.random() - 0.5) * 4),
-            phase: Math.random() * Math.PI * 2
-        };
-    }
-
-    function init3DAquarium() {
-        const container = document.getElementById('aqua-3d-wrap');
-        if (!container || typeof THREE === 'undefined') return;
-
-        // 清理舊資源
-        if (window.aquaAnimId) cancelAnimationFrame(window.aquaAnimId);
-        if (aqua3D.renderer) { aqua3D.renderer.dispose(); container.innerHTML = ''; }
-
-        const w = container.clientWidth || 360;
-        const h = container.clientHeight || 360;
+    function initAquaEntities() {
         const d = getAquaData();
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(d.lightOn ? 0x1e3a4c : 0x07131f);
-        scene.fog = new THREE.FogExp2(d.lightOn ? 0x1e4054 : 0x07131f, 0.048);
-
-        const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 100);
-        camera.position.set(0, 1.2, 10.5);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        container.appendChild(renderer.domElement);
-
-        // 燈光系統（上方水箱燈 + 環境光）
-        const ambLight = new THREE.AmbientLight(d.lightOn ? 0x99d5e8 : 0x2a4365, d.lightOn ? 0.9 : 0.45);
-        scene.add(ambLight);
-        const topLight = new THREE.DirectionalLight(d.lightOn ? 0xfff8e7 : 0x38bdf8, d.lightOn ? 1.4 : 0.8);
-        topLight.position.set(2, 10, 4);
-        scene.add(topLight);
-        const backLight = new THREE.PointLight(0x38bdf8, 0.8, 20);
-        backLight.position.set(-4, 2, -4);
-        scene.add(backLight);
-
-        // 1. 立體底沙與鵝卵石
-        const sandGeo = new THREE.PlaneGeometry(16, 10, 24, 16);
-        const pos = sandGeo.attributes.position;
-        for (let i = 0; i < pos.count; i++) {
-            pos.setZ(i, Math.sin(pos.getX(i) * 0.7) * 0.18 + Math.cos(pos.getY(i) * 0.8) * 0.15);
-        }
-        sandGeo.computeVertexNormals();
-        const sand = new THREE.Mesh(sandGeo, new THREE.MeshStandardMaterial({ color: 0xc9b99b, roughness: 0.95 }));
-        sand.rotation.x = -Math.PI / 2;
-        sand.position.y = -2.8;
-        scene.add(sand);
-
-        // 長青苔的立體造景石
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), new THREE.MeshStandardMaterial({ color: 0x5c7a52, roughness: 0.9 }));
-        rock.scale.set(1.4, 0.75, 1.0); rock.position.set(1.8, -2.35, 0.5);
-        scene.add(rock);
-
-        for (let i = 0; i < 18; i++) {
-            const pebble = new THREE.Mesh(new THREE.SphereGeometry(0.14 + Math.random() * 0.14, 8, 6), new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x94a3b8 : 0x78716c, roughness: 0.85 }));
-            pebble.scale.y = 0.6;
-            pebble.position.set((Math.random() - 0.5) * 10, -2.72, (Math.random() - 0.5) * 5);
-            scene.add(pebble);
-        }
-
-        // 2. 3D 拱形沉木造景
-        const woodMat = new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.9 });
-        const curve1 = new THREE.CatmullRomCurve3([new THREE.Vector3(-4.2, -2.8, 0.6), new THREE.Vector3(-1.5, -0.5, -0.2), new THREE.Vector3(1.2, -2.6, -0.8)]);
-        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve1, 20, 0.28, 8, false), woodMat));
-        const curve2 = new THREE.CatmullRomCurve3([new THREE.Vector3(-2.0, -1.0, 0), new THREE.Vector3(-0.8, 1.8, -1.2)]);
-        scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve2, 12, 0.14, 6, false), woodMat));
-
-        // 3. 擺動 3D 水草叢
-        const plants = [];
-        const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6, side: THREE.DoubleSide });
-        const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, side: THREE.DoubleSide });
-        [[-3.8, -1.2], [-3.0, -1.8], [2.8, -1.5], [3.8, -0.8], [0.5, -2.0], [-1.2, -2.2]].forEach(([px, pz], idx) => {
-            for (let b = 0; b < 5; b++) {
-                const hLeaf = 2.6 + Math.random() * 2.2;
-                const blade = new THREE.Mesh(new THREE.ConeGeometry(0.22, hLeaf, 3), b % 2 === 0 ? leafMat1 : leafMat2);
-                blade.scale.z = 0.12;
-                blade.position.set(px + (Math.random() - 0.5) * 0.9, -2.8 + hLeaf / 2, pz + (Math.random() - 0.5) * 0.8);
-                blade.rotation.z = (Math.random() - 0.5) * 0.45;
-                blade.rotation.y = Math.random() * Math.PI;
-                scene.add(blade);
-                plants.push({ mesh: blade, baseRotZ: blade.rotation.z, phase: idx + b });
-            }
-        });
-
-        // 4. 水面波光與玻璃缸邊框
-        const waterSurface = new THREE.Mesh(new THREE.PlaneGeometry(14, 8), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.5, side: THREE.DoubleSide }));
-        waterSurface.rotation.x = Math.PI / 2; waterSurface.position.y = 2.9;
-        scene.add(waterSurface);
-
-        // 5. 氣泡系統
-        const bubbles = [];
-        const bubMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.1 });
-        for (let i = 0; i < 24; i++) {
-            const bm = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.06, 8, 8), bubMat);
-            bm.position.set((Math.random() - 0.5) * 9, -2.5 + Math.random() * 5, (Math.random() - 0.5) * 4);
-            scene.add(bm);
-            bubbles.push({ mesh: bm, spd: 0.015 + Math.random() * 0.025 });
-        }
-
-        // 6. 建立魚群
-        const fishes = d.fish.map(type => {
-            const fObj = build3DFishMesh(type);
-            fObj.mesh.position.set((Math.random() - 0.5) * 7, (Math.random() - 0.3) * 3, (Math.random() - 0.5) * 3.5);
-            scene.add(fObj.mesh);
-            return fObj;
-        });
-
-        aqua3D = { renderer, scene, camera, fishes, plants, pellets: [], bubbles, camMode: aqua3D.camMode || 'front', rotY: 0, targetRotY: 0, ambLight, topLight };
-
-        // 手指左右滑動旋轉 3D 魚缸
-        let dragging = false, lastX = 0;
-        renderer.domElement.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; });
-        window.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            aqua3D.targetRotY = Math.max(-0.65, Math.min(0.65, aqua3D.targetRotY + (e.clientX - lastX) * 0.005));
-            lastX = e.clientX;
-        });
-        window.addEventListener('pointerup', () => { dragging = false; });
-
-        // 60fps 動畫迴圈
-        function animate(t) {
-            if (!document.getElementById('aqua-3d-wrap')) return;
-            aqua3D.rotY += (aqua3D.targetRotY - aqua3D.rotY) * 0.08;
-
-            // 相機視角控制
-            const radius = aqua3D.camMode === 'close' ? 6.2 : (aqua3D.camMode === 'top' ? 9.5 : 10.2);
-            const camY = aqua3D.camMode === 'top' ? 4.8 : (aqua3D.camMode === 'close' ? 0.3 : 1.0);
-            camera.position.x = Math.sin(aqua3D.rotY) * radius;
-            camera.position.z = Math.cos(aqua3D.rotY) * radius;
-            camera.position.y += (camY - camera.position.y) * 0.08;
-            camera.lookAt(0, -0.3, 0);
-
-            // 水草擺動
-            aqua3D.plants.forEach(p => {
-                p.mesh.rotation.z = p.baseRotZ + Math.sin(t * 0.0018 + p.phase) * 0.08;
-            });
-
-            // 氣泡上升
-            aqua3D.bubbles.forEach(b => {
-                b.mesh.position.y += b.spd;
-                if (b.mesh.position.y > 2.8) b.mesh.position.y = -2.6;
-            });
-
-            // 飼料下沉
-            for (let i = aqua3D.pellets.length - 1; i >= 0; i--) {
-                const p = aqua3D.pellets[i];
-                p.position.y -= 0.015;
-                if (p.position.y < -2.6) { scene.remove(p); aqua3D.pellets.splice(i, 1); }
-            }
-
-            // 魚群 3D 游動與搶食
-            aqua3D.fishes.forEach(f => {
-                let goal = f.target;
-                if (aqua3D.pellets.length > 0) {
-                    let best = aqua3D.pellets[0], minD = 999;
-                    aqua3D.pellets.forEach(p => {
-                        const dist = f.mesh.position.distanceTo(p.position);
-                        if (dist < minD) { minD = dist; best = p; }
-                    });
-                    goal = best.position;
-                    if (minD < 0.65) {
-                        scene.remove(best);
-                        aqua3D.pellets = aqua3D.pellets.filter(p => p !== best);
-                        const cur = getAquaData(); cur.coins += 20; saveAquaData(cur); updateAquaHUD();
-                    }
-                } else if (f.mesh.position.distanceTo(f.target) < 0.8 || Math.random() < 0.006) {
-                    f.target.set((Math.random() - 0.5) * 8.5, -1.6 + Math.random() * 3.8, (Math.random() - 0.5) * 4.2);
-                }
-
-                const dir = new THREE.Vector3().subVectors(goal, f.mesh.position).normalize();
-                const spd = aqua3D.pellets.length > 0 ? f.speed * 1.8 : f.speed;
-                f.mesh.position.addScaledVector(dir, spd);
-
-                // 平滑轉向 3D 朝向
-                const targetAngleY = Math.atan2(-dir.z, dir.x);
-                let diff = targetAngleY - f.mesh.rotation.y;
-                while (diff > Math.PI) diff -= Math.PI * 2;
-                while (diff < -Math.PI) diff += Math.PI * 2;
-                f.mesh.rotation.y += diff * 0.07;
-                f.tailPivot.rotation.y = Math.sin(t * 0.012 * (spd * 35) + f.phase) * 0.35;
-            });
-
-            renderer.render(scene, camera);
-            window.aquaAnimId = requestAnimationFrame(animate);
-        }
-        window.aquaAnimId = requestAnimationFrame(animate);
+        aquaFishObjs = d.fish.map(type => createFishEntity(type));
+        aquaBubbles = Array.from({ length: 14 }, () => ({
+            x: Math.random() * 600, y: Math.random() * 440, r: 2 + Math.random() * 4, spd: 0.5 + Math.random() * 1
+        }));
     }
 
-    // 互動按鈕邏輯
+    function createFishEntity(type) {
+        const sp = AQUA_SPECIES[type] || AQUA_SPECIES.clown;
+        return {
+            type, x: 80 + Math.random() * 440, y: 80 + Math.random() * 260,
+            vx: (Math.random() > 0.5 ? 1 : -1) * sp.speed,
+            vy: (Math.random() - 0.5) * 0.4,
+            size: sp.size, speed: sp.speed, phase: Math.random() * Math.PI * 2
+        };
+    }
+
     window.aquaFeed = () => {
-        if (!aqua3D.scene) return;
-        const mat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 });
         for (let i = 0; i < 6; i++) {
-            const p = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), mat);
-            p.position.set((Math.random() - 0.5) * 5, 2.7, (Math.random() - 0.5) * 2.5);
-            aqua3D.scene.add(p);
-            aqua3D.pellets.push(p);
+            aquaPellets.push({ x: 100 + Math.random() * 400, y: 25 + Math.random() * 20, vy: 0.7 + Math.random() * 0.5 });
         }
         if (typeof playSound === 'function') playSound('correct');
-        showToast("🥫 灑下立體飼料！看 3D 魚群搶食！");
-    };
-
-    window.aquaCycleCam = () => {
-        const order = ['front', 'close', 'top'];
-        const labels = { front: '視角 正面', close: '視角 微距', top: '視角 俯視' };
-        aqua3D.camMode = order[(order.indexOf(aqua3D.camMode) + 1) % order.length];
-        const btn = document.getElementById('aqua-cam-label');
-        if (btn) btn.innerText = labels[aqua3D.camMode];
+        showToast("🥫 灑下飼料！看魚兒搶食！");
     };
 
     window.aquaWaterChange = () => {
-        const d = getAquaData(); d.coins += 30; saveAquaData(d); updateAquaHUD();
+        const d = getAquaData();
+        d.clarity = 100;
+        d.coins += 30;
+        saveAquaData(d);
+        for (let i = 0; i < 25; i++) {
+            aquaBubbles.push({ x: Math.random() * 600, y: 420 + Math.random() * 40, r: 4 + Math.random() * 6, spd: 2.5 + Math.random() * 2 });
+        }
+        updateAquaHUD();
         if (typeof playSound === 'function') playSound('magic');
-        showToast("💧 換水完成！水質晶瑩剔透 (+$30)");
+        showToast("💧 換水完成！魚缸變超清澈 (+$30)");
     };
 
     window.aquaTestWater = () => {
-        const d = getAquaData(); d.coins += 20; saveAquaData(d); updateAquaHUD();
+        const d = getAquaData();
+        d.coins += 20;
+        saveAquaData(d);
+        updateAquaHUD();
         if (typeof playSound === 'function') playSound('laugh');
-        showToast("🧪 水質穩定 100 分！魚群健康 (+$20)");
+        const msg = d.clarity > 75 ? "水質 100 分！魚兒超開心 😊 (+$20)" : "水有點濁濁的，可以按「換水」喔！ (+$20)";
+        showToast(`🧪 ${msg}`);
     };
 
     window.aquaToggleLight = () => {
-        const d = getAquaData(); d.lightOn = !d.lightOn; saveAquaData(d);
-        if (aqua3D.scene) {
-            const bgCol = d.lightOn ? 0x1e3a4c : 0x07131f;
-            aqua3D.scene.background.setHex(bgCol);
-            aqua3D.scene.fog.color.setHex(bgCol);
-            aqua3D.ambLight.intensity = d.lightOn ? 0.9 : 0.45;
-            aqua3D.topLight.intensity = d.lightOn ? 1.4 : 0.8;
-        }
+        const d = getAquaData();
+        d.lightOn = !d.lightOn;
+        saveAquaData(d);
         updateAquaHUD();
     };
 
-    window.toggleAquaShop = (force) => {
+    window.toggleAquaShop = (forceState) => {
         const panel = document.getElementById('aqua-shop-panel');
         if (!panel) return;
-        const show = (typeof force === 'boolean') ? force : panel.classList.contains('hidden');
+        const show = (typeof forceState === 'boolean') ? forceState : panel.classList.contains('hidden');
         panel.classList.toggle('hidden', !show);
         if (show) renderAquaShopItems();
     };
 
     window.buyAquaFish = (type) => {
-        const d = getAquaData(), sp = AQUA_SPECIES[type];
+        const d = getAquaData();
+        const sp = AQUA_SPECIES[type];
         if (!sp) return;
-        if (d.coins < sp.price) { showToast("💰 金幣還不夠，多餵食或換水賺錢喔！"); return; }
-        d.coins -= sp.price; d.fish.push(type); saveAquaData(d);
-        if (aqua3D.scene) {
-            const fObj = build3DFishMesh(type);
-            fObj.mesh.position.set(0, 1.5, 0);
-            aqua3D.scene.add(fObj.mesh);
-            aqua3D.fishes.push(fObj);
-        }
-        updateAquaHUD(); renderAquaShopItems();
+        if (d.coins < sp.price) { showToast("💰 金幣還不夠喔！多餵魚或換水賺錢吧！"); return; }
+        d.coins -= sp.price;
+        d.fish.push(type);
+        saveAquaData(d);
+        aquaFishObjs.push(createFishEntity(type));
+        updateAquaHUD();
+        renderAquaShopItems();
         if (typeof playSound === 'function') playSound('clapping');
-        showToast(`🎉 3D 新夥伴【${sp.name}】入缸囉！`);
+        showToast(`🎉 新夥伴【${sp.name}】游進魚缸囉！`);
+    };
+
+    window.buyAquaDecor = (id) => {
+        const d = getAquaData();
+        const dec = AQUA_DECORS[id];
+        if (!dec || d.decors.includes(id)) return;
+        if (d.coins < dec.price) { showToast("💰 金幣還不夠喔！"); return; }
+        d.coins -= dec.price;
+        d.decors.push(id);
+        saveAquaData(d);
+        updateAquaHUD();
+        renderAquaShopItems();
+        if (typeof playSound === 'function') playSound('magic');
+        showToast(`✨ 已放進【${dec.name}】造景！`);
     };
 
     function updateAquaHUD() {
@@ -4392,85 +4118,342 @@ function initChecklistSync() {
         const cEl = document.getElementById('aqua-coins');
         const fEl = document.getElementById('aqua-fish-count');
         const lEl = document.getElementById('aqua-light-btn');
-        if (cEl) cEl.innerText = `$ ${d.coins.toLocaleString()}`;
-        if (fEl) fEl.innerText = `${d.fish.length} 隻`;
-        if (lEl) lEl.className = d.lightOn
-            ? "px-3 py-1.5 rounded-xl text-xs font-black bg-amber-400/20 text-amber-300 border border-amber-400/50 active:scale-95"
-            : "px-3 py-1.5 rounded-xl text-xs font-black bg-white/10 text-slate-300 border border-white/15 active:scale-95";
+        const dayEl = document.getElementById('aqua-day');
+        if (cEl) cEl.innerText = `$ ${d.coins}`;
+        if (fEl) fEl.innerText = d.fish.length;
+        if (lEl) lEl.innerText = d.lightOn ? '💡 日光' : '🌙 夜燈';
+        if (dayEl) {
+            const days = Math.max(1, Math.floor((Date.now() - (d.startTime || Date.now())) / 86400000) + 1);
+            dayEl.innerText = `第 ${days} 天 · ${d.lightOn ? '燈亮' : '夜光'}`;
+        }
     }
 
     function renderAquaShopItems() {
         const box = document.getElementById('aqua-shop-list');
         if (!box) return;
-        box.innerHTML = `<div class="grid grid-cols-2 gap-2.5">${Object.keys(AQUA_SPECIES).map(k => {
-            const s = AQUA_SPECIES[k];
-            return `<button onclick="buyAquaFish('${k}')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-2xl p-3 text-left active:scale-95 transition-transform">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="font-black text-sm text-white">${s.name}</span>
-                    <span class="text-xs font-mono font-black text-amber-300">${s.price === 0 ? '免費' : '$' + s.price}</span>
-                </div>
-                <div class="text-[10px] text-slate-300">${s.desc}</div>
-            </button>`;
-        }).join('')}</div>`;
+        const d = getAquaData();
+        box.innerHTML = `
+            <div class="text-[11px] font-black text-cyan-300 mb-2">🦈 海洋與古生物夥伴</div>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                ${Object.keys(AQUA_SPECIES).map(k => {
+                    const s = AQUA_SPECIES[k];
+                    if (s.price === 0) return '';
+                    return `<button onclick="buyAquaFish('${k}')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-2.5 text-left active:scale-95 transition-transform">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="font-black text-xs text-white">${s.name}</span>
+                            <span class="text-[11px] font-mono font-black text-amber-300">$${s.price}</span>
+                        </div>
+                        <div class="text-[9px] text-slate-300">${s.desc}</div>
+                    </button>`;
+                }).join('')}
+            </div>
+            <div class="text-[11px] font-black text-amber-300 mb-2">🏰 魚缸造景</div>
+            <div class="grid grid-cols-2 gap-2">
+                ${Object.keys(AQUA_DECORS).map(k => {
+                    const dec = AQUA_DECORS[k];
+                    const owned = d.decors.includes(k);
+                    return `<button onclick="buyAquaDecor('${k}')" ${owned ? 'disabled' : ''} class="border rounded-xl p-2.5 text-left active:scale-95 transition-transform ${owned ? 'bg-emerald-500/20 border-emerald-400/40 opacity-75' : 'bg-white/10 border-white/15'}">
+                        <div class="flex justify-between items-center">
+                            <span class="font-black text-xs text-white">${dec.icon} ${dec.name}</span>
+                            <span class="text-[10px] font-mono font-black ${owned ? 'text-emerald-300' : 'text-amber-300'}">${owned ? '已擁有' : '$' + dec.price}</span>
+                        </div>
+                    </button>`;
+                }).join('')}
+            </div>`;
+    }
+
+    function drawSingleFish(ctx, f, t) {
+        const wag = Math.sin(t * 0.008 * f.speed + f.phase) * 0.25;
+        const dir = f.vx >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(dir, 1);
+
+        const s = f.size;
+        if (f.type === 'clown') {
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+            // 尾巴
+            ctx.beginPath(); ctx.moveTo(-s * 0.8, 0); ctx.lineTo(-s * 1.4, -s * 0.5 + wag * 12); ctx.lineTo(-s * 1.4, s * 0.5 + wag * 12); ctx.closePath(); ctx.fill();
+            // 白條紋
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-s * 0.2, -s * 0.55, s * 0.28, s * 1.1);
+            ctx.fillRect(s * 0.35, -s * 0.45, s * 0.2, s * 0.9);
+        } else if (f.type === 'goldfish') {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.95, s * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, 0); ctx.lineTo(-s * 1.55, -s * 0.7 + wag * 14); ctx.lineTo(-s * 1.35, 0); ctx.lineTo(-s * 1.55, s * 0.7 + wag * 14); ctx.closePath(); ctx.fill();
+        } else if (f.type === 'tang') {
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(-s * 0.8, 0); ctx.lineTo(-s * 1.4, -s * 0.5 + wag * 12); ctx.lineTo(-s * 1.4, s * 0.5 + wag * 12); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.2, s * 0.5, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'turtle') {
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.9, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.arc(s * 0.95, 0, s * 0.32, 0, Math.PI * 2); ctx.fill();
+            // 划水鰭
+            ctx.beginPath(); ctx.ellipse(s * 0.2, s * 0.55 + wag * 10, s * 0.45, s * 0.18, 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(-s * 0.5, s * 0.4 - wag * 8, s * 0.32, s * 0.14, -0.3, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'whale') {
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.3, s * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 1.15, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.moveTo(-s * 1.1, 0); ctx.lineTo(-s * 1.8, -s * 0.6 + wag * 16); ctx.lineTo(-s * 1.65, s * 0.5 + wag * 16); ctx.closePath(); ctx.fill();
+            // 招牌白點點
+            ctx.fillStyle = '#e2e8f0';
+            for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.arc(i * 7, -4, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        } else if (f.type === 'shark') {
+            // 🦈 大白鯊
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.25, s * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+            // 招牌背鰭
+            ctx.beginPath(); ctx.moveTo(-s * 0.2, -s * 0.35); ctx.lineTo(s * 0.1, -s * 0.95); ctx.lineTo(s * 0.35, -s * 0.35); ctx.closePath(); ctx.fill();
+            // 尾鰭
+            ctx.beginPath(); ctx.moveTo(-s * 1.1, 0); ctx.lineTo(-s * 1.85, -s * 0.65 + wag * 18); ctx.lineTo(-s * 1.5, 0); ctx.lineTo(-s * 1.75, s * 0.5 + wag * 18); ctx.closePath(); ctx.fill();
+            // 白肚皮
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(s * 0.1, s * 0.2, s * 1.0, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'ichthyo') {
+            // 🦕 遠古魚龍 (長尖嘴 + 流線體 + 新月尾)
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath(); ctx.ellipse(-s * 0.1, 0, s * 1.1, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+            // 長尖吻部
+            ctx.beginPath(); ctx.moveTo(s * 0.8, -s * 0.18); ctx.lineTo(s * 1.65, 0); ctx.lineTo(s * 0.8, s * 0.16); ctx.closePath(); ctx.fill();
+            // 背鰭與新月尾
+            ctx.beginPath(); ctx.moveTo(-s * 0.25, -s * 0.4); ctx.lineTo(-s * 0.05, -s * 0.85); ctx.lineTo(s * 0.2, -s * 0.4); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-s * 1.05, 0); ctx.lineTo(-s * 1.75, -s * 0.7 + wag * 18); ctx.lineTo(-s * 1.45, 0); ctx.lineTo(-s * 1.75, s * 0.7 + wag * 18); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#99f6e4';
+            ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.85, s * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'mosa') {
+            // 🐉 滄龍 (超長霸氣身軀 + 雙鰭 + 大下顎)
+            ctx.fillStyle = '#3f6212';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.4, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+            // 巨顎
+            ctx.beginPath(); ctx.moveTo(s * 1.1, -s * 0.24); ctx.lineTo(s * 1.85, -s * 0.05); ctx.lineTo(s * 1.75, s * 0.2); ctx.lineTo(s * 1.1, s * 0.24); ctx.closePath(); ctx.fill();
+            // 長尾
+            ctx.beginPath(); ctx.moveTo(-s * 1.2, 0); ctx.lineTo(-s * 2.15, -s * 0.25 + wag * 20); ctx.lineTo(-s * 2.05, s * 0.35 + wag * 20); ctx.closePath(); ctx.fill();
+            // 四肢鰭
+            ctx.fillStyle = '#65a30d';
+            ctx.beginPath(); ctx.ellipse(s * 0.4, s * 0.42 + wag * 10, s * 0.42, s * 0.16, 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(-s * 0.45, s * 0.38 - wag * 10, s * 0.35, s * 0.14, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 統一畫眼睛
+        const eyeX = (f.type === 'turtle') ? s * 1.05 : (f.type === 'mosa' ? s * 1.25 : s * 0.65);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(eyeX, -s * 0.12, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(eyeX + 1, -s * 0.12, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+
+    function startAquaLoop() {
+        const cvs = document.getElementById('aqua-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+
+        function loop(t) {
+            if (!document.getElementById('aqua-canvas')) return;
+            const d = getAquaData();
+
+            // 1. 水色背景 (日光暖藍 vs 夜燈深海藍)
+            const grad = ctx.createLinearGradient(0, 0, 0, 440);
+            if (d.lightOn) {
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(0.55, '#0284c7');
+                grad.addColorStop(1, '#0c4a6e');
+            } else {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.6, '#0f172a');
+                grad.addColorStop(1, '#020617');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 600, 440);
+
+            // 2. 水面光束折射
+            if (d.lightOn) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                for (let i = 0; i < 4; i++) {
+                    const rx = 80 + i * 140 + Math.sin(t * 0.001 + i) * 18;
+                    ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + 45, 0); ctx.lineTo(rx - 20, 340); ctx.lineTo(rx - 70, 340); ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 3. 底部細沙
+            ctx.fillStyle = d.lightOn ? '#e7d5b5' : '#475569';
+            ctx.beginPath(); ctx.moveTo(0, 375); ctx.quadraticCurveTo(300, 355, 600, 380); ctx.lineTo(600, 440); ctx.lineTo(0, 440); ctx.closePath(); ctx.fill();
+
+            // 4. 擺動水草
+            [70, 110, 480, 525, 555].forEach((wx, idx) => {
+                ctx.strokeStyle = d.lightOn ? (idx % 2 === 0 ? '#16a34a' : '#22c55e') : '#14532d';
+                ctx.lineWidth = 6; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(wx, 385);
+                const sway = Math.sin(t * 0.002 + idx) * 16;
+                ctx.quadraticCurveTo(wx + sway, 310, wx + sway * 1.4, 240 + (idx % 3) * 20);
+                ctx.stroke();
+            });
+
+            // 5. 造景繪製
+            ctx.font = "54px sans-serif"; ctx.textAlign = "center";
+            if (d.decors.includes('driftwood')) {
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(230, 390); ctx.quadraticCurveTo(320, 300, 430, 385); ctx.stroke();
+            }
+            if (d.decors.includes('castle')) ctx.fillText('🏰', 135, 375);
+            if (d.decors.includes('coral')) ctx.fillText('🪸', 445, 382);
+            if (d.decors.includes('fossil')) ctx.fillText('🦴', 310, 400);
+
+            // 6. 飼料下沉
+            ctx.fillStyle = '#fbbf24';
+            aquaPellets.forEach(p => {
+                p.y += p.vy;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+            });
+            aquaPellets = aquaPellets.filter(p => p.y < 380);
+
+            // 7. 魚群 AI 與繪製
+            aquaFishObjs.forEach(f => {
+                if (aquaPellets.length > 0) {
+                    let nearest = aquaPellets[0], minDist = 9999;
+                    aquaPellets.forEach(p => {
+                        const dist = Math.hypot(p.x - f.x, p.y - f.y);
+                        if (dist < minDist) { minDist = dist; nearest = p; }
+                    });
+                    if (minDist < 22) {
+                        aquaPellets = aquaPellets.filter(p => p !== nearest);
+                        aquaHearts.push({ x: f.x, y: f.y - 15, life: 40 });
+                        const cur = getAquaData(); cur.coins += 15; saveAquaData(cur); updateAquaHUD();
+                    } else {
+                        const angle = Math.atan2(nearest.y - f.y, nearest.x - f.x);
+                        f.vx = Math.cos(angle) * (f.speed * 1.6);
+                        f.vy = Math.sin(angle) * (f.speed * 1.6);
+                    }
+                } else {
+                    if (Math.random() < 0.015) f.vy = (Math.random() - 0.5) * 0.7;
+                    if (Math.abs(f.vx) > f.speed) f.vx *= 0.96;
+                }
+
+                f.x += f.vx; f.y += f.vy;
+                if (f.x < 45) { f.x = 45; f.vx = Math.abs(f.vx); }
+                if (f.x > 555) { f.x = 555; f.vx = -Math.abs(f.vx); }
+                if (f.y < 55) { f.y = 55; f.vy = Math.abs(f.vy); }
+                if (f.y > 335) { f.y = 335; f.vy = -Math.abs(f.vy); }
+
+                drawSingleFish(ctx, f, t);
+            });
+
+            // 8. 泡泡 & 愛心 & 點擊水波
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            aquaBubbles.forEach(b => {
+                b.y -= b.spd;
+                if (b.y < 10) { b.y = 390; b.x = Math.random() * 600; }
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+            });
+            aquaBubbles = aquaBubbles.slice(-30);
+
+            aquaHearts.forEach(h => {
+                h.y -= 1; h.life--;
+                ctx.font = "20px sans-serif"; ctx.fillText('❤️', h.x, h.y);
+            });
+            aquaHearts = aquaHearts.filter(h => h.life > 0);
+
+            aquaRipples.forEach(r => {
+                r.rad += 2.5; r.alpha -= 0.04;
+                ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, r.alpha)})`; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.rad, 0, Math.PI * 2); ctx.stroke();
+            });
+            aquaRipples = aquaRipples.filter(r => r.alpha > 0);
+
+            window.aquaAnimId = requestAnimationFrame(loop);
+        }
+        window.aquaAnimId = requestAnimationFrame(loop);
     }
 
     function renderFreePetGame() {
         const stageEl = document.getElementById('minigame-stage');
         if (!stageEl) return;
+        if (window.aquaAnimId) cancelAnimationFrame(window.aquaAnimId);
+
         stageEl.innerHTML = `
-            <div class="bg-[#18221e] rounded-3xl overflow-hidden shadow-2xl border border-white/10 relative select-none text-white">
-                <!-- 頂部深色毛玻璃狀態列 (還原參考圖) -->
-                <div class="bg-black/45 backdrop-blur-md p-3.5 border-b border-white/10 space-y-2">
-                    <div class="flex justify-between items-center">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-black text-amber-300 font-mono" id="aqua-coins">$ 250</span>
-                            <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded-full text-slate-300">👆 可滑動旋轉 3D 缸</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button id="aqua-light-btn" onclick="aquaToggleLight()">💡 燈</button>
-                            <span class="text-xs font-black text-emerald-300 bg-white/10 px-2.5 py-1.5 rounded-xl">🐟 <span id="aqua-fish-count">6 隻</span></span>
-                        </div>
+            <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-700 relative select-none">
+                <!-- 頂部暗色浮動 HUD (仿水族世界介面) -->
+                <div class="bg-slate-900/85 backdrop-blur-md px-4 py-2.5 flex justify-between items-center border-b border-white/10 text-white">
+                    <div>
+                        <div class="text-xs font-black tracking-wide">奎奎的沖繩水族館</div>
+                        <div id="aqua-day" class="text-[10px] text-slate-400">第 1 天 · 燈亮</div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-black">
+                        <button id="aqua-light-btn" onclick="aquaToggleLight()" class="bg-white/10 px-2.5 py-1 rounded-full text-[11px] active:scale-90">💡 日光</button>
+                        <span class="bg-white/10 px-2.5 py-1 rounded-full text-[11px]">🐟 <span id="aqua-fish-count">3</span></span>
+                        <span id="aqua-coins" class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full font-mono text-[11px]">$ 200</span>
                     </div>
                 </div>
 
-                <!-- 3D WebGL 魚缸主畫布 -->
-                <div class="relative w-full aspect-[4/4] sm:aspect-[5/4] bg-[#0c1f2c]">
-                    <div id="aqua-3d-wrap" class="w-full h-full touch-none cursor-grab active:cursor-grabbing"></div>
+                <!-- 動態魚缸主畫布 -->
+                <div class="relative w-full aspect-[5/4] bg-sky-900">
+                    <canvas id="aqua-canvas" width="600" height="440" class="w-full h-full block touch-none cursor-pointer"></canvas>
 
-                    <!-- 左下角「視角切換」浮動膠囊 -->
-                    <button onclick="aquaCycleCam()" class="absolute left-3 bottom-3 bg-black/55 backdrop-blur-md border border-white/20 px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1.5 active:scale-95 z-10">
-                        <i class="fas fa-camera text-cyan-300"></i><span id="aqua-cam-label">視角 正面</span>
+                    <!-- 右側「商店」直式頁籤 -->
+                    <button onclick="toggleAquaShop()" class="absolute right-0 top-1/2 -translate-y-1/2 bg-slate-900/80 text-amber-300 border border-r-0 border-white/20 px-2 py-3 rounded-l-2xl text-xs font-black shadow-lg active:scale-95 flex flex-col items-center gap-1 backdrop-blur-md">
+                        <span>🏪</span><span class="writing-mode-vertical">商<br>店</span>
                     </button>
 
-                    <!-- 商店抽屜 -->
+                    <!-- 商店抽屜面板 -->
                     <div id="aqua-shop-panel" class="hidden absolute inset-0 bg-slate-900/92 backdrop-blur-md p-4 overflow-y-auto z-20">
                         <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
-                            <h4 class="text-sm font-black text-white">🏪 3D 水族館商店</h4>
+                            <h4 class="text-sm font-black text-white">🏪 水族館商店 (買新夥伴＆造景)</h4>
                             <button onclick="toggleAquaShop(false)" class="w-7 h-7 rounded-full bg-white/15 text-white flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
                         </div>
                         <div id="aqua-shop-list"></div>
                     </div>
                 </div>
 
-                <!-- 底部操作列 (還原參考圖 4 大按鈕) -->
-                <div class="bg-black/60 backdrop-blur-md px-3 py-3 border-t border-white/10 grid grid-cols-4 gap-2">
-                    <button onclick="aquaFeed()" class="bg-white/10 py-2 rounded-2xl flex flex-col items-center gap-1 active:scale-90 transition-transform">
-                        <i class="fas fa-jar text-cyan-300 text-base"></i><span class="text-[11px] font-bold">餵食</span>
+                <!-- 底部暗色浮動操作列 -->
+                <div class="bg-slate-900/95 px-3 py-3 border-t border-white/10 grid grid-cols-4 gap-2 text-white">
+                    <button onclick="aquaFeed()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🥫</span><span class="text-[11px] font-bold">餵食</span>
                     </button>
-                    <button onclick="aquaWaterChange()" class="bg-white/10 py-2 rounded-2xl flex flex-col items-center gap-1 active:scale-90 transition-transform">
-                        <i class="fas fa-droplet text-sky-400 text-base"></i><span class="text-[11px] font-bold">換水</span>
+                    <button onclick="aquaWaterChange()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">💧</span><span class="text-[11px] font-bold">換水</span>
                     </button>
-                    <button onclick="aquaTestWater()" class="bg-white/10 py-2 rounded-2xl flex flex-col items-center gap-1 active:scale-90 transition-transform">
-                        <i class="fas fa-flask text-purple-300 text-base"></i><span class="text-[11px] font-bold">測水</span>
+                    <button onclick="aquaTestWater()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🧪</span><span class="text-[11px] font-bold">測水</span>
                     </button>
-                    <button onclick="toggleAquaShop()" class="bg-amber-400/20 border border-amber-400/40 text-amber-300 py-2 rounded-2xl flex flex-col items-center gap-1 active:scale-90 transition-transform">
-                        <i class="fas fa-store text-base"></i><span class="text-[11px] font-black">買魚/恐龍</span>
+                    <button onclick="toggleAquaShop()" class="bg-amber-500/25 border border-amber-400/40 text-amber-300 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🦈</span><span class="text-[11px] font-black">買魚/恐龍</span>
                     </button>
                 </div>
             </div>`;
 
+        initAquaEntities();
         updateAquaHUD();
-        setTimeout(init3DAquarium, 60);
+        startAquaLoop();
+
+        // 點擊魚缸玻璃互動（水波 + 魚兒驚喜游開）
+        const cvs = document.getElementById('aqua-canvas');
+        cvs.addEventListener('pointerdown', (e) => {
+            const rect = cvs.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (600 / rect.width);
+            const y = (e.clientY - rect.top) * (440 / rect.height);
+            aquaRipples.push({ x, y, rad: 4, alpha: 0.9 });
+            aquaFishObjs.forEach(f => {
+                const dist = Math.hypot(f.x - x, f.y - y);
+                if (dist < 100) {
+                    const angle = Math.atan2(f.y - y, f.x - x);
+                    f.vx = Math.cos(angle) * (f.speed * 2.5);
+                    f.vy = Math.sin(angle) * (f.speed * 2.5);
+                }
+            });
+        });
     }
 
     // 遊戲 2：🃏 沖繩恐龍＆海洋「記憶翻牌」
