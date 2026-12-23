@@ -1836,8 +1836,8 @@ function initChecklistSync() {
                 <!-- 遊戲切換大廳按鈕 -->
                 <div class="bg-white rounded-3xl p-2 shadow-md border border-slate-100 grid grid-cols-4 gap-1.5">
                     <button id="gm-tab-pet" onclick="switchMiniGame('pet')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-indigo-600 text-white shadow-sm">
-                        <span class="text-xl">🥚</span><span>電子雞</span>
-                    </button>
+						<span class="text-xl">🦈</span><span>水族館</span>
+					</button>
                     <button id="gm-tab-memory" onclick="switchMiniGame('memory')" class="py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center gap-1 bg-slate-50 text-slate-600">
                         <span class="text-xl">🃏</span><span>記憶翻牌</span>
                     </button>
@@ -3969,7 +3969,8 @@ function initChecklistSync() {
     let whackPopTimer = null;
 
     window.switchMiniGame = (gameId) => {
-        if (whackTimer) { clearInterval(whackTimer); whackTimer = null; }
+        if (window.aquaAnimId) { cancelAnimationFrame(window.aquaAnimId); window.aquaAnimId = null; }
+		if (whackTimer) { clearInterval(whackTimer); whackTimer = null; }
         if (whackPopTimer) { clearInterval(whackPopTimer); whackPopTimer = null; }
 
         currentMiniGame = gameId;
@@ -3987,154 +3988,472 @@ function initChecklistSync() {
         if (gameId === 'draw') renderStickerDrawGame();
     };
 
-    // 遊戲 1：🥚 真・電子雞（自由養成版，永久存檔）
-    const FREE_PET_DB = {
-        dino: {
-            name: "恐龍蛋", food: "🍖", theme: "from-emerald-500 to-teal-600",
-            stages: [
-                { xp: 0, icon: "🥚", title: "Lv.1 神秘恐龍蛋" },
-                { xp: 3, icon: "🐣", title: "Lv.2 破殼小暴龍" },
-                { xp: 8, icon: "🦖", title: "Lv.3 墨鏡海灘龍" },
-                { xp: 15, icon: "🦕", title: "Lv.4 衝浪大暴龍" },
-                { xp: 25, icon: "🐉", title: "Lv.5 光之裝甲巨龍" }
-            ]
-        },
-        dolphin: {
-            name: "海豚蛋", food: "🐟", theme: "from-sky-500 to-blue-600",
-            stages: [
-                { xp: 0, icon: "🫧", title: "Lv.1 閃亮海洋蛋" },
-                { xp: 3, icon: "🐠", title: "Lv.2 害羞小海豚" },
-                { xp: 8, icon: "🐬", title: "Lv.3 跳圈圈海豚" },
-                { xp: 15, icon: "🐳", title: "Lv.4 海洋博大明星" },
-                { xp: 25, icon: "👑", title: "Lv.5 沖繩海神守護者" }
-            ]
-        },
-        ultra: {
-            name: "光之巨人蛋", food: "✨", theme: "from-rose-500 to-indigo-600",
-            stages: [
-                { xp: 0, icon: "🔮", title: "Lv.1 神秘光之球" },
-                { xp: 3, icon: "⚡", title: "Lv.2 實習小戰士" },
-                { xp: 8, icon: "🦸‍♂️", title: "Lv.3 沖繩光之巨人" },
-                { xp: 15, icon: "🌟", title: "Lv.4 閃耀超人戰士" },
-                { xp: 25, icon: "🌌", title: "Lv.5 宇宙光之王" }
-            ]
-        }
+    // =========================================================================
+    // 遊戲 1：🦈 奎奎的沖繩古生物水族館 (擬真動態魚缸 + 大白鯊/魚龍/滄龍)
+    // =========================================================================
+    window.aquaAnimId = null;
+    const AQUA_SPECIES = {
+        clown:    { name: "小丑魚",   price: 0,   size: 16, speed: 1.3, desc: "沖繩珊瑚礁人氣王" },
+        goldfish: { name: "紅金魚",   price: 0,   size: 18, speed: 1.1, desc: "圓滾滾超可愛" },
+        tang:     { name: "藍倒吊",   price: 60,  size: 18, speed: 1.5, desc: "亮藍色熱帶魚" },
+        turtle:   { name: "綠蠵龜",   price: 120, size: 24, speed: 0.9, desc: "悠閒划水小海龜" },
+        whale:    { name: "鯨鯊",     price: 250, size: 36, speed: 0.8, desc: "美麗海水族館巨無霸" },
+        shark:    { name: "大白鯊",   price: 320, size: 32, speed: 1.8, desc: "海洋霸主超帥氣！" },
+        ichthyo:  { name: "遠古魚龍", price: 400, size: 34, speed: 1.9, desc: "侏羅紀尖嘴海怪" },
+        mosa:     { name: "滄龍",     price: 550, size: 40, speed: 1.6, desc: "終極史前海洋王者！" }
+    };
+    const AQUA_DECORS = {
+        driftwood: { name: "沉木造景", price: 0,   icon: "🪵" },
+        castle:    { name: "海底城堡", price: 100, icon: "🏰" },
+        coral:     { name: "彩色珊瑚", price: 150, icon: "🪸" },
+        fossil:    { name: "恐龍化石", price: 220, icon: "🦴" }
     };
 
-    function getFreePet() {
-        return JSON.parse(localStorage.getItem('kuku_free_pet_2027')) || { type: null, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false };
+    let aquaPellets = [], aquaBubbles = [], aquaHearts = [], aquaRipples = [], aquaFishObjs = [];
+
+    function getAquaData() {
+        return JSON.parse(localStorage.getItem('kuku_aqua_2027')) || {
+            coins: 200, clarity: 100, lightOn: true, startTime: Date.now(),
+            fish: ['clown', 'goldfish', 'clown'],
+            decors: ['driftwood']
+        };
     }
-    function saveFreePet(d) { localStorage.setItem('kuku_free_pet_2027', JSON.stringify(d)); }
-    function getFreePetStage(type, xp) {
-        const list = FREE_PET_DB[type].stages;
-        let idx = 0;
-        list.forEach((s, i) => { if (xp >= s.xp) idx = i; });
-        return { idx, stage: list[idx], next: list[idx + 1] || null };
+    function saveAquaData(d) { localStorage.setItem('kuku_aqua_2027', JSON.stringify(d)); }
+
+    function initAquaEntities() {
+        const d = getAquaData();
+        aquaFishObjs = d.fish.map(type => createFishEntity(type));
+        aquaBubbles = Array.from({ length: 14 }, () => ({
+            x: Math.random() * 600, y: Math.random() * 440, r: 2 + Math.random() * 4, spd: 0.5 + Math.random() * 1
+        }));
     }
 
-    window.selectFreePet = (type) => {
-        saveFreePet({ type, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false });
+    function createFishEntity(type) {
+        const sp = AQUA_SPECIES[type] || AQUA_SPECIES.clown;
+        return {
+            type, x: 80 + Math.random() * 440, y: 80 + Math.random() * 260,
+            vx: (Math.random() > 0.5 ? 1 : -1) * sp.speed,
+            vy: (Math.random() - 0.5) * 0.4,
+            size: sp.size, speed: sp.speed, phase: Math.random() * Math.PI * 2
+        };
+    }
+
+    window.aquaFeed = () => {
+        for (let i = 0; i < 6; i++) {
+            aquaPellets.push({ x: 100 + Math.random() * 400, y: 25 + Math.random() * 20, vy: 0.7 + Math.random() * 0.5 });
+        }
+        if (typeof playSound === 'function') playSound('correct');
+        showToast("🥫 灑下飼料！看魚兒搶食！");
+    };
+
+    window.aquaWaterChange = () => {
+        const d = getAquaData();
+        d.clarity = 100;
+        d.coins += 30;
+        saveAquaData(d);
+        for (let i = 0; i < 25; i++) {
+            aquaBubbles.push({ x: Math.random() * 600, y: 420 + Math.random() * 40, r: 4 + Math.random() * 6, spd: 2.5 + Math.random() * 2 });
+        }
+        updateAquaHUD();
         if (typeof playSound === 'function') playSound('magic');
-        renderFreePetGame();
-    };
-    window.resetFreePet = () => {
-        if (confirm("確定要重新挑一顆蛋嗎？")) {
-            saveFreePet({ type: null, xp: 0, hunger: 80, mood: 80, clean: 80, sleeping: false });
-            renderFreePetGame();
-        }
-    };
-    window.petAction = (act) => {
-        const d = getFreePet();
-        if (!d.type) return;
-        const oldStage = getFreePetStage(d.type, d.xp).idx;
-        let msg = "";
-
-        if (act === 'sleep') {
-            d.sleeping = !d.sleeping;
-            if (!d.sleeping) { d.mood = Math.min(100, d.mood + 15); msg = "早安！睡得好飽喔☀️"; }
-            else { msg = "晚安 Zzz... 🌙"; }
-        } else {
-            if (d.sleeping) { showToast("牠正在睡覺喔，先點太陽叫醒牠！"); return; }
-            d.xp += 1;
-            if (act === 'feed') { d.hunger = Math.min(100, d.hunger + 25); d.clean = Math.max(20, d.clean - 10); msg = "好好吃喔！謝謝奎奎😋"; if (typeof playSound === 'function') playSound('correct'); }
-            if (act === 'clean') { d.clean = 100; d.mood = Math.min(100, d.mood + 10); msg = "洗香香！泡泡好好玩🫧"; if (typeof playSound === 'function') playSound('magic'); }
-            if (act === 'play') { d.mood = 100; d.hunger = Math.max(20, d.hunger - 15); msg = "耶！一起玩球好開心⚽"; if (typeof playSound === 'function') playSound('laugh'); }
-        }
-
-        saveFreePet(d);
-        const newStage = getFreePetStage(d.type, d.xp);
-        renderFreePetGame(msg);
-        if (newStage.idx > oldStage) {
-            if (typeof playSound === 'function') playSound('clapping');
-            showToast(`🎉 太棒了！進化成【${newStage.stage.title}】！`);
-        }
+        showToast("💧 換水完成！魚缸變超清澈 (+$30)");
     };
 
-    function renderFreePetGame(customMsg) {
+    window.aquaTestWater = () => {
+        const d = getAquaData();
+        d.coins += 20;
+        saveAquaData(d);
+        updateAquaHUD();
+        if (typeof playSound === 'function') playSound('laugh');
+        const msg = d.clarity > 75 ? "水質 100 分！魚兒超開心 😊 (+$20)" : "水有點濁濁的，可以按「換水」喔！ (+$20)";
+        showToast(`🧪 ${msg}`);
+    };
+
+    window.aquaToggleLight = () => {
+        const d = getAquaData();
+        d.lightOn = !d.lightOn;
+        saveAquaData(d);
+        updateAquaHUD();
+    };
+
+    window.toggleAquaShop = (forceState) => {
+        const panel = document.getElementById('aqua-shop-panel');
+        if (!panel) return;
+        const show = (typeof forceState === 'boolean') ? forceState : panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !show);
+        if (show) renderAquaShopItems();
+    };
+
+    window.buyAquaFish = (type) => {
+        const d = getAquaData();
+        const sp = AQUA_SPECIES[type];
+        if (!sp) return;
+        if (d.coins < sp.price) { showToast("💰 金幣還不夠喔！多餵魚或換水賺錢吧！"); return; }
+        d.coins -= sp.price;
+        d.fish.push(type);
+        saveAquaData(d);
+        aquaFishObjs.push(createFishEntity(type));
+        updateAquaHUD();
+        renderAquaShopItems();
+        if (typeof playSound === 'function') playSound('clapping');
+        showToast(`🎉 新夥伴【${sp.name}】游進魚缸囉！`);
+    };
+
+    window.buyAquaDecor = (id) => {
+        const d = getAquaData();
+        const dec = AQUA_DECORS[id];
+        if (!dec || d.decors.includes(id)) return;
+        if (d.coins < dec.price) { showToast("💰 金幣還不夠喔！"); return; }
+        d.coins -= dec.price;
+        d.decors.push(id);
+        saveAquaData(d);
+        updateAquaHUD();
+        renderAquaShopItems();
+        if (typeof playSound === 'function') playSound('magic');
+        showToast(`✨ 已放進【${dec.name}】造景！`);
+    };
+
+    function updateAquaHUD() {
+        const d = getAquaData();
+        const cEl = document.getElementById('aqua-coins');
+        const fEl = document.getElementById('aqua-fish-count');
+        const lEl = document.getElementById('aqua-light-btn');
+        const dayEl = document.getElementById('aqua-day');
+        if (cEl) cEl.innerText = `$ ${d.coins}`;
+        if (fEl) fEl.innerText = d.fish.length;
+        if (lEl) lEl.innerText = d.lightOn ? '💡 日光' : '🌙 夜燈';
+        if (dayEl) {
+            const days = Math.max(1, Math.floor((Date.now() - (d.startTime || Date.now())) / 86400000) + 1);
+            dayEl.innerText = `第 ${days} 天 · ${d.lightOn ? '燈亮' : '夜光'}`;
+        }
+    }
+
+    function renderAquaShopItems() {
+        const box = document.getElementById('aqua-shop-list');
+        if (!box) return;
+        const d = getAquaData();
+        box.innerHTML = `
+            <div class="text-[11px] font-black text-cyan-300 mb-2">🦈 海洋與古生物夥伴</div>
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                ${Object.keys(AQUA_SPECIES).map(k => {
+                    const s = AQUA_SPECIES[k];
+                    if (s.price === 0) return '';
+                    return `<button onclick="buyAquaFish('${k}')" class="bg-white/10 hover:bg-white/20 border border-white/15 rounded-xl p-2.5 text-left active:scale-95 transition-transform">
+                        <div class="flex justify-between items-center mb-0.5">
+                            <span class="font-black text-xs text-white">${s.name}</span>
+                            <span class="text-[11px] font-mono font-black text-amber-300">$${s.price}</span>
+                        </div>
+                        <div class="text-[9px] text-slate-300">${s.desc}</div>
+                    </button>`;
+                }).join('')}
+            </div>
+            <div class="text-[11px] font-black text-amber-300 mb-2">🏰 魚缸造景</div>
+            <div class="grid grid-cols-2 gap-2">
+                ${Object.keys(AQUA_DECORS).map(k => {
+                    const dec = AQUA_DECORS[k];
+                    const owned = d.decors.includes(k);
+                    return `<button onclick="buyAquaDecor('${k}')" ${owned ? 'disabled' : ''} class="border rounded-xl p-2.5 text-left active:scale-95 transition-transform ${owned ? 'bg-emerald-500/20 border-emerald-400/40 opacity-75' : 'bg-white/10 border-white/15'}">
+                        <div class="flex justify-between items-center">
+                            <span class="font-black text-xs text-white">${dec.icon} ${dec.name}</span>
+                            <span class="text-[10px] font-mono font-black ${owned ? 'text-emerald-300' : 'text-amber-300'}">${owned ? '已擁有' : '$' + dec.price}</span>
+                        </div>
+                    </button>`;
+                }).join('')}
+            </div>`;
+    }
+
+    function drawSingleFish(ctx, f, t) {
+        const wag = Math.sin(t * 0.008 * f.speed + f.phase) * 0.25;
+        const dir = f.vx >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(dir, 1);
+
+        const s = f.size;
+        if (f.type === 'clown') {
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+            // 尾巴
+            ctx.beginPath(); ctx.moveTo(-s * 0.8, 0); ctx.lineTo(-s * 1.4, -s * 0.5 + wag * 12); ctx.lineTo(-s * 1.4, s * 0.5 + wag * 12); ctx.closePath(); ctx.fill();
+            // 白條紋
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-s * 0.2, -s * 0.55, s * 0.28, s * 1.1);
+            ctx.fillRect(s * 0.35, -s * 0.45, s * 0.2, s * 0.9);
+        } else if (f.type === 'goldfish') {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.95, s * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, 0); ctx.lineTo(-s * 1.55, -s * 0.7 + wag * 14); ctx.lineTo(-s * 1.35, 0); ctx.lineTo(-s * 1.55, s * 0.7 + wag * 14); ctx.closePath(); ctx.fill();
+        } else if (f.type === 'tang') {
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath(); ctx.ellipse(0, 0, s, s * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(-s * 0.8, 0); ctx.lineTo(-s * 1.4, -s * 0.5 + wag * 12); ctx.lineTo(-s * 1.4, s * 0.5 + wag * 12); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.2, s * 0.5, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'turtle') {
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.9, s * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.arc(s * 0.95, 0, s * 0.32, 0, Math.PI * 2); ctx.fill();
+            // 划水鰭
+            ctx.beginPath(); ctx.ellipse(s * 0.2, s * 0.55 + wag * 10, s * 0.45, s * 0.18, 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(-s * 0.5, s * 0.4 - wag * 8, s * 0.32, s * 0.14, -0.3, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'whale') {
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.3, s * 0.48, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 1.15, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#334155';
+            ctx.beginPath(); ctx.moveTo(-s * 1.1, 0); ctx.lineTo(-s * 1.8, -s * 0.6 + wag * 16); ctx.lineTo(-s * 1.65, s * 0.5 + wag * 16); ctx.closePath(); ctx.fill();
+            // 招牌白點點
+            ctx.fillStyle = '#e2e8f0';
+            for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.arc(i * 7, -4, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        } else if (f.type === 'shark') {
+            // 🦈 大白鯊
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.25, s * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+            // 招牌背鰭
+            ctx.beginPath(); ctx.moveTo(-s * 0.2, -s * 0.35); ctx.lineTo(s * 0.1, -s * 0.95); ctx.lineTo(s * 0.35, -s * 0.35); ctx.closePath(); ctx.fill();
+            // 尾鰭
+            ctx.beginPath(); ctx.moveTo(-s * 1.1, 0); ctx.lineTo(-s * 1.85, -s * 0.65 + wag * 18); ctx.lineTo(-s * 1.5, 0); ctx.lineTo(-s * 1.75, s * 0.5 + wag * 18); ctx.closePath(); ctx.fill();
+            // 白肚皮
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(s * 0.1, s * 0.2, s * 1.0, s * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'ichthyo') {
+            // 🦕 遠古魚龍 (長尖嘴 + 流線體 + 新月尾)
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath(); ctx.ellipse(-s * 0.1, 0, s * 1.1, s * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+            // 長尖吻部
+            ctx.beginPath(); ctx.moveTo(s * 0.8, -s * 0.18); ctx.lineTo(s * 1.65, 0); ctx.lineTo(s * 0.8, s * 0.16); ctx.closePath(); ctx.fill();
+            // 背鰭與新月尾
+            ctx.beginPath(); ctx.moveTo(-s * 0.25, -s * 0.4); ctx.lineTo(-s * 0.05, -s * 0.85); ctx.lineTo(s * 0.2, -s * 0.4); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-s * 1.05, 0); ctx.lineTo(-s * 1.75, -s * 0.7 + wag * 18); ctx.lineTo(-s * 1.45, 0); ctx.lineTo(-s * 1.75, s * 0.7 + wag * 18); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#99f6e4';
+            ctx.beginPath(); ctx.ellipse(0, s * 0.22, s * 0.85, s * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (f.type === 'mosa') {
+            // 🐉 滄龍 (超長霸氣身軀 + 雙鰭 + 大下顎)
+            ctx.fillStyle = '#3f6212';
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 1.4, s * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+            // 巨顎
+            ctx.beginPath(); ctx.moveTo(s * 1.1, -s * 0.24); ctx.lineTo(s * 1.85, -s * 0.05); ctx.lineTo(s * 1.75, s * 0.2); ctx.lineTo(s * 1.1, s * 0.24); ctx.closePath(); ctx.fill();
+            // 長尾
+            ctx.beginPath(); ctx.moveTo(-s * 1.2, 0); ctx.lineTo(-s * 2.15, -s * 0.25 + wag * 20); ctx.lineTo(-s * 2.05, s * 0.35 + wag * 20); ctx.closePath(); ctx.fill();
+            // 四肢鰭
+            ctx.fillStyle = '#65a30d';
+            ctx.beginPath(); ctx.ellipse(s * 0.4, s * 0.42 + wag * 10, s * 0.42, s * 0.16, 0.4, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(-s * 0.45, s * 0.38 - wag * 10, s * 0.35, s * 0.14, 0.3, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 統一畫眼睛
+        const eyeX = (f.type === 'turtle') ? s * 1.05 : (f.type === 'mosa' ? s * 1.25 : s * 0.65);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(eyeX, -s * 0.12, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(eyeX + 1, -s * 0.12, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+
+    function startAquaLoop() {
+        const cvs = document.getElementById('aqua-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+
+        function loop(t) {
+            if (!document.getElementById('aqua-canvas')) return;
+            const d = getAquaData();
+
+            // 1. 水色背景 (日光暖藍 vs 夜燈深海藍)
+            const grad = ctx.createLinearGradient(0, 0, 0, 440);
+            if (d.lightOn) {
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(0.55, '#0284c7');
+                grad.addColorStop(1, '#0c4a6e');
+            } else {
+                grad.addColorStop(0, '#1e1b4b');
+                grad.addColorStop(0.6, '#0f172a');
+                grad.addColorStop(1, '#020617');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 600, 440);
+
+            // 2. 水面光束折射
+            if (d.lightOn) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                for (let i = 0; i < 4; i++) {
+                    const rx = 80 + i * 140 + Math.sin(t * 0.001 + i) * 18;
+                    ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + 45, 0); ctx.lineTo(rx - 20, 340); ctx.lineTo(rx - 70, 340); ctx.closePath(); ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // 3. 底部細沙
+            ctx.fillStyle = d.lightOn ? '#e7d5b5' : '#475569';
+            ctx.beginPath(); ctx.moveTo(0, 375); ctx.quadraticCurveTo(300, 355, 600, 380); ctx.lineTo(600, 440); ctx.lineTo(0, 440); ctx.closePath(); ctx.fill();
+
+            // 4. 擺動水草
+            [70, 110, 480, 525, 555].forEach((wx, idx) => {
+                ctx.strokeStyle = d.lightOn ? (idx % 2 === 0 ? '#16a34a' : '#22c55e') : '#14532d';
+                ctx.lineWidth = 6; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(wx, 385);
+                const sway = Math.sin(t * 0.002 + idx) * 16;
+                ctx.quadraticCurveTo(wx + sway, 310, wx + sway * 1.4, 240 + (idx % 3) * 20);
+                ctx.stroke();
+            });
+
+            // 5. 造景繪製
+            ctx.font = "54px sans-serif"; ctx.textAlign = "center";
+            if (d.decors.includes('driftwood')) {
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(230, 390); ctx.quadraticCurveTo(320, 300, 430, 385); ctx.stroke();
+            }
+            if (d.decors.includes('castle')) ctx.fillText('🏰', 135, 375);
+            if (d.decors.includes('coral')) ctx.fillText('🪸', 445, 382);
+            if (d.decors.includes('fossil')) ctx.fillText('🦴', 310, 400);
+
+            // 6. 飼料下沉
+            ctx.fillStyle = '#fbbf24';
+            aquaPellets.forEach(p => {
+                p.y += p.vy;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+            });
+            aquaPellets = aquaPellets.filter(p => p.y < 380);
+
+            // 7. 魚群 AI 與繪製
+            aquaFishObjs.forEach(f => {
+                if (aquaPellets.length > 0) {
+                    let nearest = aquaPellets[0], minDist = 9999;
+                    aquaPellets.forEach(p => {
+                        const dist = Math.hypot(p.x - f.x, p.y - f.y);
+                        if (dist < minDist) { minDist = dist; nearest = p; }
+                    });
+                    if (minDist < 22) {
+                        aquaPellets = aquaPellets.filter(p => p !== nearest);
+                        aquaHearts.push({ x: f.x, y: f.y - 15, life: 40 });
+                        const cur = getAquaData(); cur.coins += 15; saveAquaData(cur); updateAquaHUD();
+                    } else {
+                        const angle = Math.atan2(nearest.y - f.y, nearest.x - f.x);
+                        f.vx = Math.cos(angle) * (f.speed * 1.6);
+                        f.vy = Math.sin(angle) * (f.speed * 1.6);
+                    }
+                } else {
+                    if (Math.random() < 0.015) f.vy = (Math.random() - 0.5) * 0.7;
+                    if (Math.abs(f.vx) > f.speed) f.vx *= 0.96;
+                }
+
+                f.x += f.vx; f.y += f.vy;
+                if (f.x < 45) { f.x = 45; f.vx = Math.abs(f.vx); }
+                if (f.x > 555) { f.x = 555; f.vx = -Math.abs(f.vx); }
+                if (f.y < 55) { f.y = 55; f.vy = Math.abs(f.vy); }
+                if (f.y > 335) { f.y = 335; f.vy = -Math.abs(f.vy); }
+
+                drawSingleFish(ctx, f, t);
+            });
+
+            // 8. 泡泡 & 愛心 & 點擊水波
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            aquaBubbles.forEach(b => {
+                b.y -= b.spd;
+                if (b.y < 10) { b.y = 390; b.x = Math.random() * 600; }
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+            });
+            aquaBubbles = aquaBubbles.slice(-30);
+
+            aquaHearts.forEach(h => {
+                h.y -= 1; h.life--;
+                ctx.font = "20px sans-serif"; ctx.fillText('❤️', h.x, h.y);
+            });
+            aquaHearts = aquaHearts.filter(h => h.life > 0);
+
+            aquaRipples.forEach(r => {
+                r.rad += 2.5; r.alpha -= 0.04;
+                ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, r.alpha)})`; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(r.x, r.y, r.rad, 0, Math.PI * 2); ctx.stroke();
+            });
+            aquaRipples = aquaRipples.filter(r => r.alpha > 0);
+
+            window.aquaAnimId = requestAnimationFrame(loop);
+        }
+        window.aquaAnimId = requestAnimationFrame(loop);
+    }
+
+    function renderFreePetGame() {
         const stageEl = document.getElementById('minigame-stage');
         if (!stageEl) return;
-        const d = getFreePet();
-
-        if (!d.type || !FREE_PET_DB[d.type]) {
-            stageEl.innerHTML = `
-                <div class="bg-gradient-to-br from-indigo-600 via-blue-600 to-sky-500 rounded-3xl p-6 text-white shadow-xl text-center">
-                    <h3 class="text-xl font-black mb-1">請奎奎選一顆夥伴蛋！</h3>
-                    <p class="text-xs text-blue-100 mb-5">每天餵飯、洗澡、玩球，陪牠一路長大進化！</p>
-                    <div class="grid grid-cols-3 gap-3">
-                        <button onclick="selectFreePet('dino')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <span class="text-5xl mb-2">🥚</span><span class="text-sm font-black text-emerald-700">恐龍蛋</span>
-                        </button>
-                        <button onclick="selectFreePet('dolphin')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <span class="text-5xl mb-2">🫧</span><span class="text-sm font-black text-sky-700">海豚蛋</span>
-                        </button>
-                        <button onclick="selectFreePet('ultra')" class="bg-white text-gray-800 rounded-2xl p-4 shadow-md active:scale-95 transition-transform flex flex-col items-center">
-                            <span class="text-5xl mb-2">🔮</span><span class="text-sm font-black text-rose-600">光之巨人</span>
-                        </button>
-                    </div>
-                </div>`;
-            return;
-        }
-
-        const pet = FREE_PET_DB[d.type];
-        const { stage, next } = getFreePetStage(d.type, d.xp);
-        const msg = customMsg || (d.sleeping ? "Zzz... 好夢中 🌙" : "點下面的按鈕陪我玩吧！");
+        if (window.aquaAnimId) cancelAnimationFrame(window.aquaAnimId);
 
         stageEl.innerHTML = `
-            <div class="bg-gradient-to-br ${d.sleeping ? 'from-slate-800 to-indigo-950' : pet.theme} rounded-3xl p-5 text-white shadow-xl transition-colors duration-500">
-                <div class="flex justify-between items-center mb-3">
-                    <span class="bg-white/20 text-xs font-black px-3 py-1 rounded-full">${stage.title}</span>
-                    <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-bold bg-black/20 px-2.5 py-1 rounded-full">成長值 ${d.xp}${next ? ` / ${next.xp}` : ' MAX'}</span>
-                        <button onclick="resetFreePet()" class="text-white/60 hover:text-white text-xs p-1"><i class="fas fa-rotate-left"></i></button>
+            <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-700 relative select-none">
+                <!-- 頂部暗色浮動 HUD (仿水族世界介面) -->
+                <div class="bg-slate-900/85 backdrop-blur-md px-4 py-2.5 flex justify-between items-center border-b border-white/10 text-white">
+                    <div>
+                        <div class="text-xs font-black tracking-wide">奎奎的沖繩水族館</div>
+                        <div id="aqua-day" class="text-[10px] text-slate-400">第 1 天 · 燈亮</div>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-black">
+                        <button id="aqua-light-btn" onclick="aquaToggleLight()" class="bg-white/10 px-2.5 py-1 rounded-full text-[11px] active:scale-90">💡 日光</button>
+                        <span class="bg-white/10 px-2.5 py-1 rounded-full text-[11px]">🐟 <span id="aqua-fish-count">3</span></span>
+                        <span id="aqua-coins" class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full font-mono text-[11px]">$ 200</span>
                     </div>
                 </div>
-                <div class="bg-white/15 backdrop-blur-md rounded-2xl p-5 text-center border border-white/20 mb-4">
-                    <div class="bg-white text-gray-800 text-xs font-bold px-3.5 py-1.5 rounded-full inline-block shadow-sm mb-3">${msg}</div>
-                    <div class="my-2">
-                        <div onclick="petAction('play')" class="text-8xl inline-block cursor-pointer active:scale-125 transition-transform select-none ${d.sleeping ? 'opacity-60' : 'animate-bounce'}">${d.sleeping ? '😴' : stage.icon}</div>
+
+                <!-- 動態魚缸主畫布 -->
+                <div class="relative w-full aspect-[5/4] bg-sky-900">
+                    <canvas id="aqua-canvas" width="600" height="440" class="w-full h-full block touch-none cursor-pointer"></canvas>
+
+                    <!-- 右側「商店」直式頁籤 -->
+                    <button onclick="toggleAquaShop()" class="absolute right-0 top-1/2 -translate-y-1/2 bg-slate-900/80 text-amber-300 border border-r-0 border-white/20 px-2 py-3 rounded-l-2xl text-xs font-black shadow-lg active:scale-95 flex flex-col items-center gap-1 backdrop-blur-md">
+                        <span>🏪</span><span class="writing-mode-vertical">商<br>店</span>
+                    </button>
+
+                    <!-- 商店抽屜面板 -->
+                    <div id="aqua-shop-panel" class="hidden absolute inset-0 bg-slate-900/92 backdrop-blur-md p-4 overflow-y-auto z-20">
+                        <div class="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
+                            <h4 class="text-sm font-black text-white">🏪 水族館商店 (買新夥伴＆造景)</h4>
+                            <button onclick="toggleAquaShop(false)" class="w-7 h-7 rounded-full bg-white/15 text-white flex items-center justify-center"><i class="fas fa-times text-xs"></i></button>
+                        </div>
+                        <div id="aqua-shop-list"></div>
                     </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2 mb-4 text-[10px] font-bold">
-                    <div class="bg-black/20 p-2 rounded-xl">
-                        <div class="flex justify-between mb-1"><span>🍖 飽足</span><span>${d.hunger}%</span></div>
-                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-amber-300 h-1.5 rounded-full" style="width:${d.hunger}%"></div></div>
-                    </div>
-                    <div class="bg-black/20 p-2 rounded-xl">
-                        <div class="flex justify-between mb-1"><span>💖 心情</span><span>${d.mood}%</span></div>
-                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-pink-300 h-1.5 rounded-full" style="width:${d.mood}%"></div></div>
-                    </div>
-                    <div class="bg-black/20 p-2 rounded-xl">
-                        <div class="flex justify-between mb-1"><span>🫧 清潔</span><span>${d.clean}%</span></div>
-                        <div class="w-full bg-white/20 h-1.5 rounded-full"><div class="bg-sky-300 h-1.5 rounded-full" style="width:${d.clean}%"></div></div>
-                    </div>
-                </div>
-                <div class="grid grid-cols-4 gap-2">
-                    <button onclick="petAction('feed')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">${pet.food}</span>餵食</button>
-                    <button onclick="petAction('clean')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">🫧</span>洗澡</button>
-                    <button onclick="petAction('play')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">⚽</span>玩球</button>
-                    <button onclick="petAction('sleep')" class="bg-white text-gray-800 py-3 rounded-2xl font-black text-xs shadow-md active:scale-90 transition-transform flex flex-col items-center gap-1"><span class="text-2xl">${d.sleeping ? '☀️' : '🌙'}</span>${d.sleeping ? '起床' : '睡覺'}</button>
+
+                <!-- 底部暗色浮動操作列 -->
+                <div class="bg-slate-900/95 px-3 py-3 border-t border-white/10 grid grid-cols-4 gap-2 text-white">
+                    <button onclick="aquaFeed()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🥫</span><span class="text-[11px] font-bold">餵食</span>
+                    </button>
+                    <button onclick="aquaWaterChange()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">💧</span><span class="text-[11px] font-bold">換水</span>
+                    </button>
+                    <button onclick="aquaTestWater()" class="bg-white/10 hover:bg-white/20 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🧪</span><span class="text-[11px] font-bold">測水</span>
+                    </button>
+                    <button onclick="toggleAquaShop()" class="bg-amber-500/25 border border-amber-400/40 text-amber-300 py-2 rounded-2xl flex flex-col items-center gap-0.5 active:scale-90 transition-transform">
+                        <span class="text-lg">🦈</span><span class="text-[11px] font-black">買魚/恐龍</span>
+                    </button>
                 </div>
             </div>`;
+
+        initAquaEntities();
+        updateAquaHUD();
+        startAquaLoop();
+
+        // 點擊魚缸玻璃互動（水波 + 魚兒驚喜游開）
+        const cvs = document.getElementById('aqua-canvas');
+        cvs.addEventListener('pointerdown', (e) => {
+            const rect = cvs.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (600 / rect.width);
+            const y = (e.clientY - rect.top) * (440 / rect.height);
+            aquaRipples.push({ x, y, rad: 4, alpha: 0.9 });
+            aquaFishObjs.forEach(f => {
+                const dist = Math.hypot(f.x - x, f.y - y);
+                if (dist < 100) {
+                    const angle = Math.atan2(f.y - y, f.x - x);
+                    f.vx = Math.cos(angle) * (f.speed * 2.5);
+                    f.vy = Math.sin(angle) * (f.speed * 2.5);
+                }
+            });
+        });
     }
 
     // 遊戲 2：🃏 沖繩恐龍＆海洋「記憶翻牌」
