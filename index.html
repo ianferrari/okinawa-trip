@@ -11,6 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
     <link rel="manifest" href="manifest.json">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -4224,7 +4225,7 @@ function initChecklistSync() {
 
 				<!-- 開始按鈕：同步改為 480px -->
 				<button id="whack-start-btn" onclick="startWhackGame()" style="max-width: 480px;" class="w-full mx-auto block py-3 bg-yellow-400 text-amber-950 rounded-2xl font-black text-base shadow-lg active:scale-95 transition-transform">🚀 開始打怪獸！</button>
-				</div>`;
+					</div>`;
 				}
 
     // 遊戲 4：🦕 恐龍貼紙畫板 (支援 iPad 觸控繪圖 + 一鍵蓋貼紙印章)
@@ -4295,6 +4296,144 @@ function initChecklistSync() {
         cvs.addEventListener('touchmove', moveAct, { passive: false });
         cvs.addEventListener('touchend', endAct);
     }
+</script>
+<!-- ================= 🏝️ 風格 2：沖繩雜誌・清爽渡假風 主題換膚包 ================= -->
+<style id="okinawa-magazine-theme">
+    /* 1. 字體升級：英數用 Outfit，中文用 Zen Maru Gothic 日系圓體 */
+    body {
+        font-family: 'Outfit', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif !important;
+        letter-spacing: 0.01em;
+    }
+    .font-mono {
+        font-family: 'Outfit', ui-monospace, monospace !important;
+    }
+
+    /* 2. 暖沙米白底色，告別冰冷灰白 */
+    #main-scroll {
+        background-color: #f8f7f4 !important;
+        border-top-left-radius: 2rem !important;
+        border-top-right-radius: 2rem !important;
+    }
+
+    /* 3. 頂部日期按鈕：從圓球改成「登機證微圓角標籤卡」 */
+    .day-btn {
+        border-radius: 1rem !important;
+        padding: 0.45rem 0.9rem !important;
+        min-width: 62px;
+        text-align: center;
+    }
+    .tab-active {
+        background: linear-gradient(135deg, #0891b2 0%, #0d9488 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px rgba(8, 145, 178, 0.4) !important;
+        transform: translateY(-2px) scale(1.03) !important;
+        border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    }
+    .tab-inactive {
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        backdrop-filter: blur(10px);
+    }
+
+    /* 4. 秒算匯率條：融入沖繩海島質感（去厚重黃框、更輕盈） */
+    #home-fx-bar {
+        background: rgba(255, 255, 255, 0.94) !important;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1.5px solid #bae6fd !important;
+        border-radius: 1.25rem !important;
+        padding: 0.7rem 0.9rem !important;
+        box-shadow: 0 8px 24px -6px rgba(8, 145, 178, 0.14) !important;
+    }
+    #home-fx-bar .bg-yellow-400 {
+        background-color: #e0f2fe !important;
+        color: #0369a1 !important;
+    }
+    #home-fx-bar #homeJpyInput {
+        background-color: #f8f7f4 !important;
+        border-color: #e2e8f0 !important;
+        border-radius: 0.85rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
+    }
+    #home-fx-bar .border-green-200 {
+        background-color: #f0fdfa !important;
+        border-color: #99f6e4 !important;
+        border-radius: 0.85rem !important;
+    }
+    #home-fx-bar .text-green-600 {
+        color: #0f766e !important;
+    }
+    /* 秒算區黏在頂端時的漸層改為暖沙色 */
+    #main-scroll > div.sticky {
+        background: linear-gradient(to bottom, #f8f7f4 75%, rgba(248, 247, 244, 0)) !important;
+    }
+
+    /* 5. 卡片與主色收斂為「古宇利海青 + 珊瑚粉」 */
+    .glass-card {
+        background: #ffffff !important;
+        border: 1px solid rgba(8, 145, 178, 0.1) !important;
+        box-shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.07) !important;
+        border-radius: 1.5rem !important;
+    }
+    .bg-blue-600 { background-color: #0891b2 !important; }
+    .text-blue-600 { color: #0891b2 !important; }
+    .border-blue-500 { border-color: #0891b2 !important; }
+    .bg-pink-500 { background-color: #f43f5e !important; }
+
+    /* 6. 底部導覽列變身：iOS 懸浮膠囊島 (Floating Dock) */
+    body > div.fixed.bottom-0.glass {
+        bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+        left: 16px !important;
+        right: 16px !important;
+        width: auto !important;
+        max-width: 460px !important;
+        margin: 0 auto !important;
+        height: 68px !important;
+        padding-bottom: 0 !important;
+        border-radius: 9999px !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        border: 1px solid rgba(255, 255, 255, 0.85) !important;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+    }
+    body > div.fixed.bottom-0.glass .icon-box {
+        padding: 0.35rem 0.85rem !important;
+        margin-bottom: 2px !important;
+        border-radius: 9999px !important;
+    }
+    body > div.fixed.bottom-0.glass .bg-blue-50 {
+        background-color: #ecfeff !important;
+    }
+
+    /* 7. 修正左上角標籤不換行，讓標題更俐落 */
+    #countdown, .uppercase.shadow-lg {
+        white-space: nowrap !important;
+    }
+</style>
+
+<script>
+    // 智慧隱藏/顯示右下角「¥ 秒算」懸浮球：在行程頁隱藏（避免與頂部秒算重複），其他分頁自動顯示
+    (function() {
+        const origSwitchTab = window.switchTab;
+        if (typeof origSwitchTab === 'function') {
+            window.switchTab = function(tab, shouldRender = true) {
+                origSwitchTab(tab, shouldRender);
+                const floatCalcBtn = document.querySelector('button[onclick="openQuickCalcModal()"]');
+                if (floatCalcBtn) {
+                    if (tab === 'itinerary') {
+                        floatCalcBtn.style.display = 'none';
+                    } else {
+                        floatCalcBtn.style.display = 'flex';
+                    }
+                }
+            };
+            // 初始化當下分頁狀態
+            const floatCalcBtn = document.querySelector('button[onclick="openQuickCalcModal()"]');
+            if (floatCalcBtn && activeTab === 'itinerary') {
+                floatCalcBtn.style.display = 'none';
+            }
+        }
+    })();
 </script>
 </body>
 </html>
