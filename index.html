@@ -4701,9 +4701,8 @@ function initChecklistSync() {
         cvs.addEventListener('touchend', endAct);
     }
 </script>
-<!-- ================= 🏝️ 風格 2：沖繩雜誌・清爽渡假風 主題換膚包 ================= -->
-<style id="okinawa-magazine-theme">
-    /* 1. 字體升級：英數用 Outfit，中文用 Zen Maru Gothic 日系圓體 */
+<!-- ================= 🏝️ 主題 1：沖繩雜誌・清爽渡假風 ================= -->
+<style id="theme-style-magazine">
     body {
         font-family: 'Outfit', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif !important;
         letter-spacing: 0.01em;
@@ -4711,15 +4710,11 @@ function initChecklistSync() {
     .font-mono {
         font-family: 'Outfit', ui-monospace, monospace !important;
     }
-
-    /* 2. 暖沙米白底色，告別冰冷灰白 */
     #main-scroll {
         background-color: #f8f7f4 !important;
         border-top-left-radius: 2rem !important;
         border-top-right-radius: 2rem !important;
     }
-
-    /* 3. 頂部日期按鈕：從圓球改成「登機證微圓角標籤卡」 */
     .day-btn {
         border-radius: 1rem !important;
         padding: 0.45rem 0.9rem !important;
@@ -4738,8 +4733,6 @@ function initChecklistSync() {
         border: 1px solid rgba(255, 255, 255, 0.22) !important;
         backdrop-filter: blur(10px);
     }
-
-    /* 4. 秒算匯率條：融入沖繩海島質感（去厚重黃框、更輕盈） */
     #home-fx-bar {
         background: rgba(255, 255, 255, 0.94) !important;
         backdrop-filter: blur(14px);
@@ -4768,12 +4761,9 @@ function initChecklistSync() {
     #home-fx-bar .text-green-600 {
         color: #0f766e !important;
     }
-    /* 秒算區黏在頂端時的漸層改為暖沙色 */
     #main-scroll > div.sticky {
         background: linear-gradient(to bottom, #f8f7f4 75%, rgba(248, 247, 244, 0)) !important;
     }
-
-    /* 5. 卡片與主色收斂為「古宇利海青 + 珊瑚粉」 */
     .glass-card {
         background: #ffffff !important;
         border: 1px solid rgba(8, 145, 178, 0.1) !important;
@@ -4784,8 +4774,6 @@ function initChecklistSync() {
     .text-blue-600 { color: #0891b2 !important; }
     .border-blue-500 { border-color: #0891b2 !important; }
     .bg-pink-500 { background-color: #f43f5e !important; }
-
-    /* 6. 底部導覽列變身：iOS 懸浮膠囊島 (Floating Dock) */
     body > div.fixed.bottom-0.glass {
         bottom: calc(12px + env(safe-area-inset-bottom)) !important;
         left: 16px !important;
@@ -4808,15 +4796,303 @@ function initChecklistSync() {
     body > div.fixed.bottom-0.glass .bg-blue-50 {
         background-color: #ecfeff !important;
     }
-
-    /* 7. 修正左上角標籤不換行，讓標題更俐落 */
     #countdown, .uppercase.shadow-lg {
         white-space: nowrap !important;
     }
 </style>
 
+<!-- ================= 🧊 主題 2：深海琉璃液態玻璃 (沖繩海島字體版) ================= -->
+<style id="theme-style-liquid" disabled>
+    @import url('https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Kiwi+Maru:wght@400;500&family=Quicksand:wght@600;700&display=swap');
+
+    @keyframes okinawaOceanFlow {
+        0%   { background-position: 0% 50%; }
+        50%  { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    :root {
+        --lg-text: #e2e8f0;
+        --lg-sub: #94a3b8;
+        --lg-glass: rgba(15, 32, 52, 0.48);
+        --lg-glass-light: rgba(255, 255, 255, 0.10);
+        --lg-border: rgba(255, 255, 255, 0.18);
+    }
+
+    body {
+        font-family: 'Quicksand', 'Kiwi Maru', 'Noto Sans TC', sans-serif !important;
+        letter-spacing: 0.03em;
+        color: var(--lg-text) !important;
+        background-color: #091e32 !important;
+    }
+    body > div.z-10 h1,
+    #main-scroll h2,
+    #main-scroll h3 {
+        font-family: 'Kaisei Decol', 'Kiwi Maru', 'Noto Sans TC', serif !important;
+        letter-spacing: 0.06em !important;
+    }
+    .font-mono, #countdown, #homeTwdOutput, .day-btn {
+        font-family: 'Quicksand', 'Kiwi Maru', sans-serif !important;
+    }
+
+    #bg-layer {
+        background: linear-gradient(135deg, #0b253a, #103b54, #0f4c5c, #162c46, #0b354d) !important;
+        background-size: 300% 300% !important;
+        animation: okinawaOceanFlow 20s ease infinite !important;
+    }
+    #bg-layer > div { display: none !important; }
+
+    #main-scroll {
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        top: 0 !important;
+    }
+
+    .glass-card,
+    #home-fx-bar,
+    #main-scroll .bg-white,
+    #main-scroll .bg-orange-50,
+    #main-scroll .bg-amber-50,
+    #main-scroll .bg-amber-50\/70,
+    #main-scroll .bg-sky-50\/70,
+    body > div.z-10 .bg-slate-900\/75 {
+        background: var(--lg-glass) !important;
+        backdrop-filter: blur(20px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+        border: 1px solid var(--lg-border) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 20px rgba(0, 10, 25, 0.22) !important;
+        color: var(--lg-text) !important;
+    }
+    #main-scroll .glass-card .bg-white,
+    #main-scroll .bg-orange-50 .bg-white {
+        background: var(--lg-glass-light) !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        box-shadow: none !important;
+    }
+
+    body > div.z-10 {
+        background: transparent !important;
+        border-bottom: none !important;
+    }
+    body > div.z-10 h1 {
+        color: #f1f5f9 !important;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+    }
+    .day-btn {
+        border-radius: 999px !important;
+        padding: 6px 14px !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+    }
+    .tab-inactive {
+        background: rgba(15, 32, 52, 0.38) !important;
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: #cbd5e1 !important;
+    }
+    .tab-active {
+        background: rgba(56, 189, 248, 0.28) !important;
+        border: 1px solid rgba(125, 211, 252, 0.65) !important;
+        color: #f8fafc !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 14px rgba(14, 165, 233, 0.25) !important;
+    }
+    #sub-nav-container .glass-dark {
+        background: rgba(9, 24, 40, 0.55) !important;
+        border: 1px solid var(--lg-border) !important;
+    }
+    #sub-nav-container .glass-dark button { color: #cbd5e1 !important; }
+    #sub-nav-container .glass-dark button.bg-white {
+        background: rgba(56, 189, 248, 0.32) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(125, 211, 252, 0.55) !important;
+    }
+
+    #main-scroll > div.sticky { background: transparent !important; }
+    #home-fx-bar #homeJpyInput {
+        background: rgba(0, 0, 0, 0.28) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        color: var(--lg-text) !important;
+    }
+    #home-fx-bar #homeJpyInput::placeholder { color: #94a3b8 !important; }
+    #home-fx-bar .text-teal-700, #home-fx-bar .text-cyan-600 { color: #7dd3fc !important; }
+
+    #main-scroll h2, #main-scroll h3, #main-scroll h4,
+    #main-scroll .text-gray-800,
+    #main-scroll .text-gray-700,
+    #main-scroll .text-slate-700,
+    #main-scroll .text-slate-800,
+    #main-scroll .text-cyan-700,
+    #main-scroll .text-blue-600 {
+        color: var(--lg-text) !important;
+    }
+    #main-scroll .text-gray-500,
+    #main-scroll .text-gray-400,
+    #main-scroll .text-slate-600,
+    #main-scroll .text-slate-500 {
+        color: #cbd5e1 !important;
+    }
+    #main-scroll .text-orange-600,
+    #main-scroll .text-amber-700,
+    #main-scroll .text-amber-800 {
+        color: #fdba74 !important;
+    }
+    #main-scroll .bg-slate-50\/80,
+    #main-scroll .bg-slate-50,
+    #main-scroll .bg-slate-100,
+    #main-scroll .bg-gray-100 {
+        background: rgba(0, 0, 0, 0.24) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: #cbd5e1 !important;
+    }
+
+    #main-scroll .bg-yellow-100, #main-scroll .bg-pink-100, #main-scroll .bg-green-100, #main-scroll .bg-blue-100 {
+        background: rgba(255, 255, 255, 0.88) !important;
+        color: #1e293b !important;
+    }
+    #main-scroll .bg-yellow-100 *, #main-scroll .bg-pink-100 *, #main-scroll .bg-green-100 *, #main-scroll .bg-blue-100 * {
+        color: #1e293b !important;
+    }
+
+    .bg-gradient-to-r.from-cyan-600.to-teal-600 {
+        background: linear-gradient(135deg, rgba(14, 116, 144, 0.72), rgba(15, 118, 110, 0.72)) !important;
+        backdrop-filter: blur(22px) !important;
+        -webkit-backdrop-filter: blur(22px) !important;
+        border: 1px solid rgba(125, 211, 252, 0.45) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+    }
+    .bg-gradient-to-r.from-cyan-600.to-teal-600 a {
+        background: #e0f2fe !important;
+        color: #0c4a6e !important;
+    }
+
+    body > div.fixed.bottom-0.glass {
+        bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+        left: 16px !important;
+        right: 16px !important;
+        width: auto !important;
+        max-width: 440px !important;
+        margin: 0 auto !important;
+        height: 66px !important;
+        padding-bottom: 0 !important;
+        border-radius: 9999px !important;
+        background: rgba(9, 24, 40, 0.78) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 12px 32px rgba(0, 0, 0, 0.4) !important;
+    }
+    body > div.fixed.bottom-0.glass button { color: #94a3b8 !important; }
+    body > div.fixed.bottom-0.glass .icon-box { padding: 4px 12px !important; border-radius: 999px !important; }
+    body > div.fixed.bottom-0.glass .bg-blue-50 {
+        background: rgba(56, 189, 248, 0.28) !important;
+        border: 1px solid rgba(125, 211, 252, 0.45) !important;
+    }
+    body > div.fixed.bottom-0.glass .text-blue-600 { color: #f1f5f9 !important; }
+
+    button[onclick="openQuickExpense()"] {
+        bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+        background: rgba(225, 29, 72, 0.78) !important;
+        backdrop-filter: blur(16px) !important;
+        border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+        box-shadow: 0 8px 24px rgba(225, 29, 72, 0.35) !important;
+    }
+    /* 🔧 補丁：把粉紅/淺綠/淺藍漸層卡片（免稅湊單、放電公園、匯率大框）統一轉為深海玻璃，徹底防吃字 */
+    #main-scroll [class*="bg-pink-50"],
+    #main-scroll [class*="bg-rose-50"],
+    #main-scroll [class*="bg-emerald-50"],
+    #main-scroll [class*="bg-green-50"],
+    #main-scroll [class*="bg-teal-50"],
+    #main-scroll [class*="bg-blue-50"],
+    #main-scroll [class*="bg-purple-50"],
+    #main-scroll [class*="from-pink-50"],
+    #main-scroll [class*="from-rose-50"],
+    #main-scroll [class*="from-emerald-50"],
+    #main-scroll [class*="from-green-50"],
+    #main-scroll [class*="from-orange-50"] {
+        background: var(--lg-glass) !important;
+        background-image: none !important;
+        border: 1px solid var(--lg-border) !important;
+        color: var(--lg-text) !important;
+    }
+
+    /* 修正所有輸入框（如「¥ 商品金額」）文字與提示字清晰度 */
+    #main-scroll input,
+    #main-scroll select,
+    #main-scroll textarea {
+        background: rgba(0, 0, 0, 0.32) !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        color: #f8fafc !important;
+    }
+    #main-scroll input::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    /* 修正手指對話卡的「餐廳用餐」分類條底色 */
+    #main-scroll [class*="bg-orange-100"],
+    #main-scroll [class*="bg-amber-100"] {
+        background: rgba(251, 146, 60, 0.16) !important;
+        border: 1px solid rgba(251, 146, 60, 0.3) !important;
+        color: #fdba74 !important;
+    }
+</style>
+
+<!-- ================= 🎨 雙主題一鍵切換引擎 (調色盤圖示版) + 控制腳本 ================= -->
 <script>
-    // 智慧隱藏/顯示右下角「¥ 秒算」懸浮球：在行程頁隱藏（避免與頂部秒算重複），其他分頁自動顯示
+    (function() {
+        const THEME_KEY = 'kuku_okinawa_theme_2027';
+
+        window.applyOkinawaTheme = function(theme, showNotice = false) {
+            const mag = document.getElementById('theme-style-magazine');
+            const liq = document.getElementById('theme-style-liquid');
+            if (!mag || !liq) return;
+
+            const isLiquid = (theme === 'liquid');
+            mag.disabled = isLiquid;
+            liq.disabled = !isLiquid;
+            localStorage.setItem(THEME_KEY, isLiquid ? 'liquid' : 'magazine');
+
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) {
+                btn.innerHTML = isLiquid
+                    ? '<i class="fas fa-palette text-[11px] text-cyan-300"></i>'
+                    : '<i class="fas fa-palette text-[11px] text-amber-300"></i>';
+                btn.title = isLiquid ? '切換：沖繩清爽渡假風' : '切換：深海琉璃玻璃風';
+            }
+            if (showNotice && typeof showToast === 'function') {
+                showToast(isLiquid ? '🧊 已切換：深海琉璃玻璃風' : '🏝️ 已切換：沖繩清爽渡假風');
+            }
+        };
+
+        window.toggleOkinawaTheme = function() {
+            const current = localStorage.getItem(THEME_KEY) || 'magazine';
+            window.applyOkinawaTheme(current === 'liquid' ? 'magazine' : 'liquid', true);
+        };
+
+        // 自動在右上角語音鈕旁邊插入 🎨 主題切換鈕
+        function mountThemeButton() {
+            if (document.getElementById('theme-toggle-btn')) return;
+            const voiceBtn = document.querySelector('button[onclick="toggleVoiceMemo()"]');
+            if (!voiceBtn || !voiceBtn.parentNode) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'flex items-center gap-1.5 shrink-0';
+
+            const btn = document.createElement('button');
+            btn.id = 'theme-toggle-btn';
+            btn.onclick = window.toggleOkinawaTheme;
+            btn.className = 'bg-slate-900/75 w-7 h-7 rounded-full flex items-center justify-center active:scale-90 transition-all border border-white/20 shrink-0';
+
+            voiceBtn.parentNode.insertBefore(wrap, voiceBtn);
+            wrap.appendChild(btn);
+            wrap.appendChild(voiceBtn);
+        }
+
+        mountThemeButton();
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'magazine';
+        window.applyOkinawaTheme(savedTheme, false);
+    })();
+
+    // 智慧隱藏/顯示右下角「¥ 秒算」懸浮球：在行程頁隱藏，其他分頁自動顯示
     (function() {
         const origSwitchTab = window.switchTab;
         if (typeof origSwitchTab === 'function') {
@@ -4824,22 +5100,16 @@ function initChecklistSync() {
                 origSwitchTab(tab, shouldRender);
                 const floatCalcBtn = document.querySelector('button[onclick="openQuickCalcModal()"]');
                 if (floatCalcBtn) {
-                    if (tab === 'itinerary') {
-                        floatCalcBtn.style.display = 'none';
-                    } else {
-                        floatCalcBtn.style.display = 'flex';
-                    }
+                    floatCalcBtn.style.display = (tab === 'itinerary') ? 'none' : 'flex';
                 }
             };
-            // 初始化當下分頁狀態
             const floatCalcBtn = document.querySelector('button[onclick="openQuickCalcModal()"]');
-            if (floatCalcBtn && activeTab === 'itinerary') {
+            if (floatCalcBtn && typeof activeTab !== 'undefined' && activeTab === 'itinerary') {
                 floatCalcBtn.style.display = 'none';
             }
         }
     })();
-</script>
-<script>
+
     // v22.0 行程視角切換與 Bento 便當盒收合控制
     let itineraryViewMode = 'timeline';
     let isBentoCollapsed = false;
